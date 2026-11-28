@@ -98,6 +98,7 @@ begin
     lower(coalesce(auth.jwt() ->> 'email', '')) = 'media@thenorthstarhouse.org'
     or coalesce(auth.jwt() ->> 'role', '') = 'service_role'
     or session_user in ('postgres', 'supabase_admin')
+    or current_setting('nsh.marketing_trusted', true) = 'on'  -- set by generate_marketing_tasks_internal (Portal refresh)
   ) then
     raise exception 'not allowed';
   end if;
