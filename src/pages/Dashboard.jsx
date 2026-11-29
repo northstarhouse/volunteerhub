@@ -6,6 +6,7 @@ import {
   matchVolunteerAreas, fetchAnnouncements,
   fetchHours, getVolunteerHours, MONTHS, getZodiacSign, fetchOpResources, fetchCommitteeEvents,
   fetchRecentTourRequests, fetchUpcomingEventCards, updateCommitteeEvent,
+  SOLD_OUT_FLAG_STYLE,
 } from '../lib/db.js';
 import TourRequestsCard from '../components/TourRequestsCard.jsx';
 import PublicTourRsvpsCard from '../components/PublicTourRsvpsCard.jsx';
@@ -375,6 +376,7 @@ function UpcomingEventsCard({ setView, openCommitteeEvent }) {
                 {cancelled && (
                   <div style={{ position: 'absolute', top: 8, right: 8, background: '#f5e2e2', color: '#a04545', fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 20, textTransform: 'uppercase', letterSpacing: 0.4, zIndex: 1 }}>Cancelled</div>
                 )}
+                {!cancelled && c.sold_out && <div style={SOLD_OUT_FLAG_STYLE}>Sold Out</div>}
                 <div style={{
                   width: '100%', aspectRatio: '3/4', backgroundColor: '#f0ebe2',
                   backgroundImage: c.image_url ? `url(${c.image_url})` : 'linear-gradient(135deg,#f0ebe2,#e4d9c6)',
