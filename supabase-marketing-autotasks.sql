@@ -88,7 +88,7 @@ declare
   qyear int := extract(year from today)::int;
   qnum int := extract(quarter from today)::int;
   qstart date := date_trunc('quarter', today)::date;
-  qdue date;
+  qdue date; qend date; wstart date;
   ev record; st record; it record; ar record; g record; u record;
   due date; n_ins int := 0; i int := 0;
   go_live constant date := '2026-11-28';  -- steps and months that were already past when this launched are skipped
@@ -154,15 +154,21 @@ begin
   end loop;
 
   -- Quarterly area posts -------------------------------------------------------
-  qdue := (qstart + interval '1 month' + interval '14 days')::date;  -- mid second month of the quarter
+  -- The four area posts are spread evenly across the quarter (at 1/8, 3/8, 5/8 and 7/8 of it), each on the
+  -- following Monday. A quarter that is already under way when its posts are first created spreads them over
+  -- the time that is left instead.
+  qend := (qstart + interval '3 months' - interval '1 day')::date;
+  wstart := greatest(qstart, today);
   for ar in select * from (values ('Events','Events',1), ('Construction','Construction',2), ('Grounds','Grounds',3), ('Fundraising','Development',4)) v(area, label, sort) loop
     select * into g from "Op Quarter Goals" where area = ar.area
       order by year desc, quarter desc, created_at desc limit 1;
     select * into u from "Op Quarterly Updates" where area = ar.area and g.year is not null and year = g.year and quarter = g.quarter
       order by created_at desc limit 1;
+    qdue := wstart + ((2 * ar.sort - 1) * (qend - wstart)) / 8;
+    qdue := least(qdue + ((8 - extract(isodow from qdue)::int) % 7), qend);  -- next Monday, staying inside the quarter
     insert into media_checklist (text, due_date, generated_due, source, source_ref, template_key, catch_up)
-    values ('Quarterly post: ' || ar.label, greatest(qdue, today), qdue, 'quarterly',
-            qyear || '-Q' || qnum || ':' || ar.area, 'area-post', qdue < today)
+    values ('Quarterly post: ' || ar.label, qdue, qdue, 'quarterly',
+            qyear || '-Q' || qnum || ':' || ar.area, 'area-post', false)
     on conflict (source, source_ref, template_key) where source is not null do nothing;
     if found then n_ins := n_ins + 1; end if;
     -- Keep the goals current until the post is done.
