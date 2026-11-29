@@ -162,7 +162,6 @@ input, textarea, select, button {
 .planning-final textarea.final-ok::placeholder { color: var(--muted); -webkit-text-fill-color: var(--muted); }
 @media (max-width: 640px) {
   .ec-item { flex-wrap: wrap !important; }
-  .ec-item > button[title="Edit item"] { flex: 1 1 calc(100% - 44px) !important; }
   .ec-who { width: auto !important; flex: 1 1 140px !important; }
   .ec-cat, .ec-item .ec-when { width: auto !important; }
 }
@@ -174,9 +173,20 @@ input, textarea, select, button {
 .planning-final .ec-who select { max-width: 170px; }
 .planning-final .ec-item > span[style*="width: 152"] { width: auto !important; padding-left: 0 !important; }
 .planning-final .ec-cat::after { content: none; }
+/* Update and Sign up: proper tap-sized buttons, lined up with the rest of the row. */
+button[title="Add a progress update"], button[title="Put your name on this"] {
+  display: inline-flex !important; align-items: center; justify-content: center; min-height: 32px;
+  font-size: 12.5px !important; padding: 6px 16px !important; border-radius: 999px !important; line-height: 1;
+}
+.planning-final .ec-who select { flex: 0 1 auto !important; width: auto !important; max-width: 170px; }
 @media (max-width: 640px) {
-  .planning-final .ec-item { row-gap: 2px !important; column-gap: 14px !important; }
-  .planning-final .ec-item > button[title="Edit item"] + * { margin-left: 32px !important; }
+  /* Checklist rows on phones: the circle sits at the left, the item's name runs full width, and everything else lines
+     up under the name on one row. */
+  .ec-item { padding-left: 46px !important; row-gap: 8px !important; column-gap: 12px !important; align-items: center !important; }
+  .ec-item > button[role=checkbox] { position: absolute; left: 14px; top: 12px; }
+  .ec-item > button[title="Edit item"] { flex: 1 1 100% !important; }
+  .ec-who { flex: 0 1 auto !important; }
+  button[title="Add a progress update"], button[title="Put your name on this"] { min-height: 38px; font-size: 13.5px !important; padding: 8px 20px !important; }
 }
 
 /* Event page header on phones: flyer on top, then the name and date, then the controls and numbers, all full width. */
@@ -189,3 +199,6 @@ input, textarea, select, button {
   .ec-hero-row > select { flex: 1 1 100%; }
   .ec-hero-row > button, .ec-hero-row > a { flex: 1 1 auto; text-align: center; justify-content: center; }
 }
+
+/* The category already shows as the group heading, so items only show it while editing. */
+.planning-final .ec-cat { display: none !important; }
