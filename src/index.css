@@ -202,3 +202,9 @@ button[title="Add a progress update"], button[title="Put your name on this"] {
 
 /* The category already shows as the group heading, so items only show it while editing. */
 .planning-final .ec-cat { display: none !important; }
+
+/* Finished view: a field with nothing in it (its label plus an empty box or an unchosen dropdown) is left out. */
+.planning-final .f-empty,
+.planning-final div:has(> div + input[value=""]:last-child),
+.planning-final div:has(> div + select:last-child > option[value=""]:checked),
+.planning-final div:has(> div + div > select:only-child > option[value=""]:checked) { display: none !important; }
