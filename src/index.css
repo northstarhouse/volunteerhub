@@ -130,3 +130,11 @@ input, textarea, select, button {
 /* Delete x buttons stay hidden until you click into that line */
 .row-x { visibility: hidden; }
 .row-x-host:focus-within .row-x { visibility: visible; }
+
+/* Event Overviews > Planning sections when not in Edit: a finished sheet. Editing controls are hidden and fields read as
+   text; anything marked .final-ok (shift sign-ups, Pre/Post tabs) still works. The Checklist section is left as is. */
+.planning-final .edit-only, .planning-final .row-x,
+.planning-final button.btn-ghost:not(.final-ok), .planning-final button.btn-gold:not(.final-ok) { display: none !important; }
+.planning-final input, .planning-final textarea, .planning-final select { pointer-events: none; }
+.planning-final input:not([type=checkbox]):not([type=radio]):placeholder-shown, .planning-final textarea:placeholder-shown { display: none; }
+.planning-final button[role=checkbox], .planning-final input[type=checkbox] { pointer-events: none; cursor: default; }
