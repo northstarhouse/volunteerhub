@@ -146,7 +146,6 @@ input, textarea, select, button {
   }
   .m-wrap, [style*="justify-content: space-between"][style*="display: flex"] { flex-wrap: wrap !important; }
   .m-full { width: 100% !important; flex: 1 1 100% !important; }
-  [style*="min-width: 280px"], [style*="min-width: 260px"], [style*="min-width: 300px"] { min-width: 0 !important; }
   input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px !important; max-width: 100%; }
   img, video { max-width: 100%; height: auto; }
   .card { padding-left: 12px; padding-right: 12px; }
@@ -166,4 +165,27 @@ input, textarea, select, button {
   .ec-item > button[title="Edit item"] { flex: 1 1 calc(100% - 44px) !important; }
   .ec-who { width: auto !important; flex: 1 1 140px !important; }
   .ec-cat, .ec-item .ec-when { width: auto !important; }
+}
+
+/* Finished view: dropdowns read as plain text (no arrows), and an item's category, person and status sit on one line. */
+.planning-final select { appearance: none !important; -webkit-appearance: none !important; background-image: none !important; border: 0 !important; background: transparent !important; padding: 0 !important; box-shadow: none !important; }
+.planning-final .ec-cat { width: auto !important; flex: 0 0 auto !important; max-width: 120px; }
+.planning-final .ec-who { width: auto !important; flex: 0 1 auto !important; min-width: 0; }
+.planning-final .ec-who select { max-width: 170px; }
+.planning-final .ec-item > span[style*="width: 152"] { width: auto !important; padding-left: 0 !important; }
+.planning-final .ec-cat::after { content: none; }
+@media (max-width: 640px) {
+  .planning-final .ec-item { row-gap: 2px !important; column-gap: 14px !important; }
+  .planning-final .ec-item > button[title="Edit item"] + * { margin-left: 32px !important; }
+}
+
+/* Event page header on phones: flyer on top, then the name and date, then the controls and numbers, all full width. */
+@media (max-width: 640px) {
+  .ec-hero { flex-direction: column !important; gap: 14px !important; }
+  .ec-hero-main { min-width: 0 !important; width: 100%; }
+  .ec-hero-flyer { order: -1; width: 100% !important; max-width: 230px; align-self: center; }
+  .ec-hero-ctrls { align-items: stretch !important; width: 100%; flex-shrink: 1 !important; margin-bottom: 14px !important; }
+  .ec-hero-row { flex-wrap: wrap !important; }
+  .ec-hero-row > select { flex: 1 1 100%; }
+  .ec-hero-row > button, .ec-hero-row > a { flex: 1 1 auto; text-align: center; justify-content: center; }
 }
