@@ -138,3 +138,32 @@ input, textarea, select, button {
 .planning-final input, .planning-final textarea, .planning-final select { pointer-events: none; }
 .planning-final input:not([type=checkbox]):not([type=radio]):placeholder-shown, .planning-final textarea:placeholder-shown { display: none; }
 .planning-final button[role=checkbox], .planning-final input[type=checkbox] { pointer-events: none; cursor: default; }
+
+/* Phones: stack side-by-side layouts, wrap crowded rows, keep text inputs from zooming. Add .m-keep to opt a grid out. */
+@media (max-width: 640px) {
+  [style*="grid-template-columns"]:not([style*="auto-fill"]):not([style*="auto-fit"]):not(.m-keep) {
+    grid-template-columns: 1fr !important; grid-auto-flow: row !important; grid-template-rows: none !important;
+  }
+  .m-wrap, [style*="justify-content: space-between"][style*="display: flex"] { flex-wrap: wrap !important; }
+  .m-full { width: 100% !important; flex: 1 1 100% !important; }
+  [style*="min-width: 280px"], [style*="min-width: 260px"], [style*="min-width: 300px"] { min-width: 0 !important; }
+  input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px !important; max-width: 100%; }
+  img, video { max-width: 100%; height: auto; }
+  .card { padding-left: 12px; padding-right: 12px; }
+  table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+
+/* Checklist in the finished view: items can still be checked off and given a progress update (the submit); the rest
+   reads as text. */
+.planning-final.checklist-final button[role=checkbox] { pointer-events: auto; cursor: pointer; }
+.planning-final button[title="Edit item"] { pointer-events: none; cursor: default; }
+.planning-final .ec-when, .planning-final select:has(option[value=""]:checked) { display: none !important; }
+.planning-final .ec-cat, .planning-final .ec-who select { font-size: 12px !important; color: var(--muted) !important; -webkit-text-fill-color: var(--muted) !important; }
+.planning-final textarea.final-ok { pointer-events: auto; display: block; border: 0.5px solid var(--border) !important; background: #fff !important; padding: 8px 10px !important; font-size: 14px !important; -webkit-text-fill-color: var(--text); }
+.planning-final textarea.final-ok::placeholder { color: var(--muted); -webkit-text-fill-color: var(--muted); }
+@media (max-width: 640px) {
+  .ec-item { flex-wrap: wrap !important; }
+  .ec-item > button[title="Edit item"] { flex: 1 1 calc(100% - 44px) !important; }
+  .ec-who { width: auto !important; flex: 1 1 140px !important; }
+  .ec-cat, .ec-item .ec-when { width: auto !important; }
+}
