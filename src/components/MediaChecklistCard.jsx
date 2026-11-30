@@ -7,6 +7,13 @@ import { supabase } from '../supabase.js';
 // event countdowns, the monthly posting items (synced with the Portal's Monthly Posting Schedule) and
 // quarterly area posts with each area's current goals. Hand-typed items still work as before.
 const SOURCES = { event: 'Event', monthly: 'Monthly', quarterly: 'Quarterly' };
+// "30 days before" for an event step: the gap between the step's own date and the event date.
+function timeframe(it) {
+  const ev = it.details && it.details.event_date, due = it.generated_due;
+  if (it.source !== 'event' || !ev || !due) return '';
+  const n = Math.round((new Date(ev + 'T12:00:00') - new Date(String(due).slice(0, 10) + 'T12:00:00')) / 86400000);
+  return n > 0 ? n + (n === 1 ? ' day' : ' days') + ' before' : n < 0 ? Math.abs(n) + (n === -1 ? ' day' : ' days') + ' after' : 'event day';
+}
 const STATUS_COLOR = { Complete: '#5a7a4a', 'On Track': '#886c44', Behind: '#c0392b', 'At Risk': '#c0392b' };
 
 function ymdPlus(ymd, days) {
@@ -136,6 +143,7 @@ export default function MediaChecklistCard() {
             {it.source && tag(SOURCES[it.source] || it.source)}
             {it.catch_up && tag('Catch up', '#a06a2c')}
             {expandable && d.stale && tag('Goals ' + (d.goals_quarter || 'missing'), '#c0392b')}
+            {timeframe(it) && <span style={{ color: 'var(--gold)', fontWeight: 600, marginRight: 8 }}>{timeframe(it)}</span>}
             {it.due_date && <span style={{ color: overdue ? '#c0392b' : 'var(--muted)', fontWeight: overdue ? 600 : 400 }}>{overdue ? 'Overdue · ' : 'Due '}{fmt(it.due_date)}</span>}
           </div>
           {expandable && openId === it.id && <Goals d={d} />}

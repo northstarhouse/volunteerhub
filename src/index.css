@@ -138,6 +138,10 @@ input, textarea, select, button {
 .planning-final input, .planning-final textarea, .planning-final select { pointer-events: none; }
 .planning-final input:not([type=checkbox]):not([type=radio]):placeholder-shown, .planning-final textarea:placeholder-shown { display: none; }
 .planning-final button[role=checkbox], .planning-final input[type=checkbox] { pointer-events: none; cursor: default; }
+/* The checklist's quick-add box (and its Add button) works in the finished view too. */
+.sheet-readonly.planning-final input.final-ok:not([type=checkbox]):not([type=radio]) { display: block !important; pointer-events: auto; border: 0.5px solid var(--border) !important; background: #fff !important; padding: 8px 10px !important; font-size: 14px !important; font-weight: 400; -webkit-text-fill-color: var(--text); }
+.sheet-readonly.planning-final input.final-ok::placeholder { color: var(--muted); -webkit-text-fill-color: var(--muted); }
+
 
 /* Phones: stack side-by-side layouts, wrap crowded rows, keep text inputs from zooming. Add .m-keep to opt a grid out. */
 @media (max-width: 640px) {
