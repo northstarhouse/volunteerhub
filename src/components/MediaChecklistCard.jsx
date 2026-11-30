@@ -10,6 +10,7 @@ const SOURCES = { event: 'Event', monthly: 'Monthly', quarterly: 'Quarterly' };
 // "30 days before" for an event step: the gap between the step's own date and the event date.
 function timeframe(it) {
   const ev = it.details && it.details.event_date, due = it.generated_due;
+  if (it.source === 'event' && it.details && it.details.asap) return 'As soon as possible';
   if (it.source !== 'event' || !ev || !due) return '';
   const n = Math.round((new Date(ev + 'T12:00:00') - new Date(String(due).slice(0, 10) + 'T12:00:00')) / 86400000);
   return n > 0 ? n + (n === 1 ? ' day' : ' days') + ' before' : n < 0 ? Math.abs(n) + (n === -1 ? ' day' : ' days') + ' after' : 'event day';
