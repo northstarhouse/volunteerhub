@@ -30,7 +30,7 @@ function PageHeader({ name, team }) {
         </div>
       </div>
       {hasPortal(team) && (
-        <a href={PORTAL_URL} target="_blank" rel="noopener noreferrer" className="btn-gold" style={{ textDecoration: 'none', fontSize: 13, padding: '9px 18px', flexShrink: 0 }}>Portal ↗</a>
+        <a href={PORTAL_URL} target="_blank" rel="noopener noreferrer" className="btn-gold" style={{ textDecoration: 'none', fontSize: 13, padding: '9px 18px', flexShrink: 0 }}>Leadership Portal ↗</a>
       )}
     </div>
   );
@@ -599,7 +599,7 @@ export default function Dashboard() {
             {isLeader && (
               <a href="https://northstarhouse.github.io/Portal/" target="_blank" rel="noreferrer"
                 className="btn-gold" style={{ display: 'block', width: '100%', marginTop: 14, textAlign: 'center', textDecoration: 'none' }}>
-                Open Portal
+                Go to Leadership Portal
               </a>
             )}
           </div>

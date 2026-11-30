@@ -41,7 +41,7 @@ export default function Resources() {
         ))}
         {isLeader && (
           <a href="https://northstarhouse.github.io/Portal/" target="_blank" rel="noreferrer" className="btn-ghost" style={btnStyle}>
-            Open Portal
+            Go to Leadership Portal
           </a>
         )}
       </div>
