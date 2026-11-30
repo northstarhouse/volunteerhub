@@ -95,7 +95,7 @@ export default function MediaChecklistCard() {
   const openCount = all.filter(i => !i.done).length;
 
   const tag = (label, color) => (
-    <span style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: 0.4, textTransform: 'uppercase', color: color || 'var(--gold)', border: '0.5px solid currentColor', borderRadius: 4, padding: '1px 5px', marginRight: 6, whiteSpace: 'nowrap' }}>{label}</span>
+    <span style={{ fontSize: 10.5, fontWeight: 500, letterSpacing: 0.3, textTransform: 'uppercase', color: color || 'var(--gold)', border: '0.5px solid var(--border)', background: '#fff', borderRadius: 8, padding: '1px 8px', marginRight: 6, whiteSpace: 'nowrap' }}>{label}</span>
   );
 
   function Goals({ d }) {
@@ -167,7 +167,7 @@ export default function MediaChecklistCard() {
       </div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
         {chips.map(([k, label]) => (
-          <button key={k} onClick={() => setFilter(k)} style={{ fontSize: 12, padding: '3px 10px', borderRadius: 999, cursor: 'pointer', border: '0.5px solid ' + (filter === k ? '#886c44' : 'var(--border-light)'), background: filter === k ? '#886c44' : 'transparent', color: filter === k ? '#fff' : 'var(--muted)' }}>{label}</button>
+          <button key={k} onClick={() => setFilter(k)} style={{ fontSize: 11.5, fontWeight: 500, padding: '3px 12px', borderRadius: 8, cursor: 'pointer', border: '0.5px solid ' + (filter === k ? '#886c44' : 'var(--border)'), background: filter === k ? 'var(--light)' : '#fff', color: '#886c44' }}>{label}</button>
         ))}
       </div>
       <form onSubmit={add} style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
