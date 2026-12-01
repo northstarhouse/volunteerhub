@@ -120,7 +120,7 @@ const INCOME_SOURCES = ['Ticket Sales', 'Alcohol or food sales', 'House Merch', 
 const SCHEMAS = {
   overall: {
     pre: [
-      { key: 'committeeNotes', label: 'Committee Notes', type: 'textarea' },
+      { key: 'committeeNotes', label: 'General Planning Notes', type: 'textarea' },
     ],
     post: [
       { key: 'finalNotes', label: 'Final Notes', type: 'textarea' },
@@ -131,7 +131,7 @@ const SCHEMAS = {
     post: [
       { key: 'activityReview', label: 'Activity Review', type: 'table', columns: [{ key: 'activity', label: 'Activity' }, { key: 'whatWorked', label: 'What Worked' }, { key: 'whatDidnt', label: "What Didn't" }, { key: 'notes', label: 'Notes' }] },
       { key: 'flowTiming', label: 'Flow & Timing', type: 'textarea' },
-      { key: 'committeeNotes', label: 'Committee Notes', type: 'textarea' },
+      { key: 'committeeNotes', label: 'General Planning Notes', type: 'textarea' },
     ],
   },
   volunteers: {
@@ -155,7 +155,7 @@ const SCHEMAS = {
     post: [
       { key: 'setupVsReality', label: 'Setup vs Reality', type: 'radio', options: ['Matched plan exactly', 'Minor adjustments', 'Significant changes'] },
       { key: 'adjustmentsMade', label: 'Adjustments Made', type: 'textarea' },
-      { key: 'committeeNotes', label: 'Committee Notes', type: 'textarea' },
+      { key: 'committeeNotes', label: 'General Planning Notes', type: 'textarea' },
     ],
   },
   hospitality: {
@@ -173,7 +173,7 @@ const SCHEMAS = {
       { key: 'fbOutcome', label: 'Food & Beverage Outcome', type: 'radio', options: ['More than enough', 'Adequate', 'Ran out'] },
       { key: 'guestFlow', label: 'Guest Flow', type: 'radio', options: ['Excellent', 'Good', 'Issues noted'] },
       { key: 'guestComments', label: 'Guest Comments', type: 'textarea' },
-      { key: 'committeeNotes', label: 'Committee Notes', type: 'textarea' },
+      { key: 'committeeNotes', label: 'General Planning Notes', type: 'textarea' },
     ],
   },
   finance: {
@@ -188,7 +188,7 @@ const SCHEMAS = {
       { key: 'finalNet', label: 'Final Net', type: 'text' },
       { key: 'reimbursementsNeeded', label: 'Reimbursements Needed?', type: 'radio', options: ['No', 'Yes'] },
       { key: 'netReportedToBoard', label: 'Net Reported to Board?', type: 'checkbox' },
-      { key: 'committeeNotes', label: 'Committee Notes', type: 'textarea' },
+      { key: 'committeeNotes', label: 'General Planning Notes', type: 'textarea' },
     ],
   },
   sponsorship: {
@@ -206,7 +206,7 @@ const SCHEMAS = {
     post: [
       { key: 'sponsorsInvolved', label: 'Sponsors Involved', type: 'textarea' },
       { key: 'recognitionDelivered', label: 'Recognition Delivered', type: 'textarea' },
-      { key: 'committeeNotes', label: 'Committee Notes', type: 'textarea' },
+      { key: 'committeeNotes', label: 'General Planning Notes', type: 'textarea' },
     ],
   },
   interiors: {
@@ -222,7 +222,7 @@ const SCHEMAS = {
     post: [
       { key: 'historicIssues', label: 'Historic Issues', type: 'textarea' },
       { key: 'wearDamage', label: 'Wear / Damage', type: 'textarea' },
-      { key: 'committeeNotes', label: 'Committee Notes', type: 'textarea' },
+      { key: 'committeeNotes', label: 'General Planning Notes', type: 'textarea' },
     ],
   },
   marketing: {
