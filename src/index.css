@@ -140,6 +140,7 @@ input, textarea, select, button {
 .planning-final button[role=checkbox], .planning-final input[type=checkbox] { pointer-events: none; cursor: default; }
 /* The checklist's quick-add box (and its Add button) works in the finished view too. */
 .sheet-readonly.planning-final input.final-ok:not([type=checkbox]):not([type=radio]) { display: block !important; pointer-events: auto; border: 0.5px solid var(--border) !important; background: #fff !important; padding: 8px 10px !important; font-size: 14px !important; font-weight: 400; -webkit-text-fill-color: var(--text); }
+.sheet-readonly.planning-final select.final-ok { pointer-events: auto !important; display: inline-block !important; border: 0.5px solid var(--border) !important; background: #fff !important; padding: 4px 8px !important; font-size: 12px !important; font-weight: 400 !important; }
 .sheet-readonly.planning-final input.final-ok::placeholder { color: var(--muted); -webkit-text-fill-color: var(--muted); }
 
 
