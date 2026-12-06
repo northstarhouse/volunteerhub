@@ -188,6 +188,13 @@ export default function Onboarding() {
         <div><div><span style={LABEL}>Employee </span><b style={{ color: '#2c2418', fontSize: 15 }}>{packet.person_name}</b></div>{packet.position && <div style={{ marginTop: 2 }}><span style={LABEL}>Position </span><span style={{ color: '#2c2418', fontSize: 14 }}>{packet.position}</span></div>}</div>
         <div><span style={LABEL}>Issued </span>{sent}</div>
       </div>
+      {packet.update_note && (
+        <div style={{ background: '#fdf3e0', border: '1px solid #e8c98a', borderLeft: '4px solid #886c44', borderRadius: 6, padding: '12px 16px', margin: '4px 0 12px' }}>
+          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: '#886c44', marginBottom: 4 }}>HR needs a few updates</div>
+          <div style={{ fontSize: 14, color: '#2c2418', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>{packet.update_note}</div>
+          <div style={{ fontSize: 12, color: '#6b5f4c', marginTop: 6 }}>Everything you already filled in is still here. Take care of the items above, then submit again at the bottom.</div>
+        </div>
+      )}
       <div style={{ fontSize: 12, color: '#8a7e6b', marginBottom: 10 }}>Your progress saves as you go. Fields marked * are required.</div>
       {PACKET_SECTIONS.map((s, n) => (
         <div key={s.id} style={{ marginTop: 26 }}>
