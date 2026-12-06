@@ -4,6 +4,7 @@ import { PDFViewer, EventBus, PDFLinkService } from 'pdfjs-dist/legacy/web/pdf_v
 import 'pdfjs-dist/legacy/web/pdf_viewer.css';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { fetchOnboardingDoc, saveOnboardingDoc } from '../lib/db.js';
+import { SIGN_FIELDS, stampSignature, stampedName } from '../lib/signStamp.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -42,6 +43,10 @@ export default function PdfFillDrawer({ url, packetId, docKey, readOnly, prefill
   const timer = useRef(null);
   const busy = useRef(false);
   const saveRef = useRef(null);
+  const needsSig = !!SIGN_FIELDS[docKey];
+  const [signName, setSignName] = useState('');
+  const signRef = useRef('');
+  signRef.current = signName;
 
   useEffect(() => {
     let dead = false, task = null;
@@ -49,6 +54,7 @@ export default function PdfFillDrawer({ url, packetId, docKey, readOnly, prefill
       try {
         const saved = await fetchOnboardingDoc(packetId, docKey).catch(() => null);
         const src = saved ? { data: fromBase64(saved) } : await preparedSource(url, prefill);
+        if (saved && needsSig) stampedName(src.data).then(n => { if (n && !dead) setSignName(n); });
         task = pdfjsLib.getDocument({ ...src, isEvalSupported: false });
         const doc = await task.promise;
         if (dead) return;
@@ -72,7 +78,13 @@ export default function PdfFillDrawer({ url, packetId, docKey, readOnly, prefill
     busy.current = true;
     setStatus('saving'); setMsg('');
     try {
-      const bytes = await docRef.current.saveDocument();
+      let bytes = await docRef.current.saveDocument();
+      // A typed signature is stamped into the form's signature box (it cannot be typed into directly).
+      if (needsSig && signRef.current.trim()) {
+        let fontBytes = null;
+        try { const r = await fetch('/onboarding/GreatVibes-Regular.ttf'); if (r.ok) fontBytes = new Uint8Array(await r.arrayBuffer()); } catch (e) { /* falls back to italic */ }
+        bytes = await stampSignature({ bytes: new Uint8Array(bytes), docKey, name: signRef.current, fontBytes });
+      }
       const ok = await saveOnboardingDoc(packetId, docKey, toBase64(bytes));
       if (!ok) throw new Error('save failed');
       setStatus('ready'); setMsg(auto === true ? 'Saved automatically.' : 'Saved to your packet.');
@@ -81,6 +93,12 @@ export default function PdfFillDrawer({ url, packetId, docKey, readOnly, prefill
     busy.current = false;
   };
   saveRef.current = save;
+
+  useEffect(() => {
+    if (!needsSig || readOnly || status !== 'ready' || !signName.trim()) return undefined;
+    const t = setTimeout(() => saveRef.current(true), 1500);
+    return () => clearTimeout(t);
+  }, [signName]);
 
   useEffect(() => {
     const el = box.current;
@@ -104,6 +122,12 @@ export default function PdfFillDrawer({ url, packetId, docKey, readOnly, prefill
         </div>
         {status === 'loading' && <div style={{ position: 'absolute', top: 16, left: 16, fontSize: 13, color: '#6b5f4c' }}>Opening form…</div>}
       </div>
+      {!readOnly && needsSig && (
+        <div style={{ padding: '10px 14px', borderTop: '1px solid #e0d8cc', background: '#fbf8f2' }}>
+          <div style={{ fontSize: 12, color: '#6b5f4c', marginBottom: 4 }}>Signature box: type your full name to sign this form. It is placed in the signature box in cursive when you save.</div>
+          <input value={signName} onChange={e => setSignName(e.target.value)} placeholder="Type your full name" style={{ width: '100%', boxSizing: 'border-box', border: 'none', borderBottom: '1.5px solid #8a7e6b', background: 'transparent', fontFamily: "'Great Vibes', 'Brush Script MT', cursive", fontSize: 28, outline: 'none', padding: '2px 4px' }} />
+        </div>
+      )}
       {!readOnly && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '10px 14px', borderTop: '1px solid #e0d8cc', background: '#fff' }}>
           <div style={{ fontSize: 12, color: msg.startsWith('Saved') ? '#15803d' : '#c0392b' }}>{msg}</div>
