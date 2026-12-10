@@ -142,9 +142,9 @@ function SendEmailRow({ request }) {
   }
   const swatch = c => <span style={{ display: 'inline-block', width: 11, height: 11, background: c, borderRadius: 2, marginRight: 6, verticalAlign: '-1px' }} />;
   return (
-    <div style={{ marginTop: 12 }}>
+    <div style={{ marginTop: 16, paddingTop: 14, borderTop: '0.5px solid var(--border-light)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-        <div style={{ fontFamily: "'Cardo','Georgia',serif", fontSize: 16, fontWeight: 600, color: 'var(--text)' }}>Email history</div>
+        <div style={{ fontFamily: "'Cardo','Georgia',serif", fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>Email history</div>
         <div style={{ display: 'flex', gap: 6 }}>
           <button type="button" onClick={refresh} className="btn-ghost" style={{ fontSize: 11, padding: '5px 10px' }}>Check for replies</button>
           <button type="button" onClick={() => { setCompose(c => !c); setMsg(null); }} className="btn-ghost" style={{ fontSize: 12, padding: '5px 12px' }}>✉ {compose ? 'Cancel' : 'Send email'}</button>
@@ -251,46 +251,78 @@ export default function TourRequestsCard({ requests }) {
         const name = `${a.dt_first || ''} ${a.dt_last || ''}`.trim() || 'Someone';
         const statusStyle = r.tour_status ? (STATUS_COLORS[r.tour_status] || { bg: '#f0ebe2', color: GOLD }) : null;
         return (
-          <div key={r.id} style={{ marginBottom: i < items.length - 1 ? 14 : 0, paddingBottom: i < items.length - 1 ? 14 : 0, borderBottom: i < items.length - 1 ? '0.5px solid var(--border-light)' : 'none' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>{name}</div>
-              <div style={{ fontSize: 11, color: 'var(--muted)', flexShrink: 0 }}>{fmtWhen(r.created_at)}</div>
+          <div key={r.id} style={{ marginBottom: 16, padding: '16px 18px', background: '#fff', border: '0.5px solid var(--border)', borderLeft: '4px solid ' + (statusStyle ? statusStyle.color : '#d9cfbe'), borderRadius: 12, boxShadow: '0 1px 3px rgba(60,40,10,0.06)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap' }}>
+              <div>
+                <div style={{ fontFamily: "'Cardo','Georgia',serif", fontSize: 20, fontWeight: 700, color: 'var(--text)', lineHeight: 1.2 }}>{name}</div>
+                <div style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 3 }}>Requested {fmtWhen(r.created_at)}</div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                {savingId === r.id && <span style={{ fontSize: 11, color: 'var(--muted)' }}>Saving…</span>}
+                <select
+                  value={r.tour_status || ''}
+                  disabled={savingId === r.id}
+                  onChange={e => handleStatusChange(r.id, e.target.value)}
+                  style={{
+                    fontSize: 12, fontWeight: statusStyle ? 700 : 500, padding: '6px 10px', borderRadius: 999,
+                    border: statusStyle ? '1px solid transparent' : '0.5px solid var(--border)',
+                    background: statusStyle ? statusStyle.bg : '#fff',
+                    color: statusStyle ? statusStyle.color : 'var(--text)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <option value="">Set status…</option>
+                  {TOUR_STATUS_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                </select>
+              </div>
             </div>
-            <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 3 }}>
-              {a.dt_email && <div>{a.dt_email}</div>}
-              {a.dt_phone && <div>{a.dt_phone}</div>}
-              {a.dt_dates && <div>Preferred dates: {a.dt_dates}</div>}
-              {a.dt_count && <div>Participants: {a.dt_count}</div>}
-              {a.dt_notes && <div style={{ marginTop: 4, color: 'var(--text)' }}>{a.dt_notes}</div>}
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px 18px', marginTop: 14, padding: '12px 14px', background: '#faf7f1', borderRadius: 10 }}>
+              {[
+                ['Email', a.dt_email && <a href={'mailto:' + a.dt_email} style={{ color: GOLD, textDecoration: 'none', wordBreak: 'break-all' }}>{a.dt_email}</a>],
+                ['Phone', a.dt_phone && <a href={'tel:' + String(a.dt_phone).replace(/[^0-9+]/g, '')} style={{ color: GOLD, textDecoration: 'none' }}>{a.dt_phone}</a>],
+                ['Preferred dates', a.dt_dates],
+                ['Participants', a.dt_count],
+              ].filter(x => x[1]).map(([label, value]) => (
+                <div key={label}>
+                  <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 0.9, textTransform: 'uppercase', color: 'var(--muted)', marginBottom: 2 }}>{label}</div>
+                  <div style={{ fontSize: 13.5, color: 'var(--text)', fontWeight: 500 }}>{value}</div>
+                </div>
+              ))}
             </div>
-            <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <select
-                value={r.tour_status || ''}
-                disabled={savingId === r.id}
-                onChange={e => handleStatusChange(r.id, e.target.value)}
-                style={{
-                  fontSize: 12, fontWeight: statusStyle ? 600 : 400, padding: '5px 8px', borderRadius: 6,
-                  border: statusStyle ? '1px solid transparent' : '0.5px solid var(--border)',
-                  background: statusStyle ? statusStyle.bg : '#fff',
-                  color: statusStyle ? statusStyle.color : 'var(--text)',
-                  cursor: 'pointer',
-                }}
-              >
-                <option value="">Set status…</option>
-                {TOUR_STATUS_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
-              </select>
-              {savingId === r.id && <span style={{ fontSize: 11, color: 'var(--muted)' }}>Saving…</span>}
-              <button type="button" onClick={() => handleArchive(r.id)} disabled={archivingId === r.id}
-                title="Move to Past Tours" className="btn-ghost" style={{ marginLeft: 'auto', fontSize: 11, padding: '5px 10px' }}>
-                {archivingId === r.id ? 'Archiving…' : 'Archive'}
-              </button>
-            </div>
-            <AddToCalendarRow request={r} onScheduled={eventId => {
+
+            {(() => {
+              const raw = String(a.dt_notes || '');
+              const cut = raw.search(/Tour cost estimate:/i);
+              const message = (cut >= 0 ? raw.slice(0, cut) : raw).trim();
+              const estimate = cut >= 0 ? raw.slice(cut).replace(/^Tour cost estimate:\s*/i, '').trim() : '';
+              return (
+                <>
+                  {message && (
+                    <div style={{ marginTop: 12, padding: '10px 14px', borderLeft: '3px solid #c9aa71', background: '#fffdf8', fontSize: 14, lineHeight: 1.5, color: 'var(--text)', whiteSpace: 'pre-wrap' }}>{message}</div>
+                  )}
+                  {estimate && (
+                    <div style={{ marginTop: 10, display: 'inline-block', fontSize: 12, fontWeight: 600, color: '#6b5232', background: '#f1e9db', borderRadius: 999, padding: '4px 12px' }}>Estimate: {estimate.replace(/\.$/, '')}</div>
+                  )}
+                </>
+              );
+            })()}
+
+            <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <div style={{ flex: '1 1 auto' }}>
+                <AddToCalendarRow request={r} onScheduled={eventId => {
               setItems(prev => prev.map(x => (x.id === r.id ? { ...x, calendar_event_id: eventId || x.calendar_event_id } : x)));
               if (!r.tour_status) handleStatusChange(r.id, 'Scheduled Tour');
             }} />
+              </div>
+              <button type="button" onClick={() => handleArchive(r.id)} disabled={archivingId === r.id}
+                title="Move to Past Tours" className="btn-ghost" style={{ fontSize: 11, padding: '6px 12px' }}>
+                {archivingId === r.id ? 'Archiving…' : 'Archive'}
+              </button>
+            </div>
             <SendEmailRow request={r} />
-            <div style={{ marginTop: 8 }}>
+            <div style={{ marginTop: 14, paddingTop: 12, borderTop: '0.5px solid var(--border-light)' }}>
+              <div style={{ fontFamily: "'Cardo','Georgia',serif", fontSize: 17, fontWeight: 700, color: 'var(--text)', marginBottom: 8 }}>Internal notes</div>
               {editingNotesId === r.id ? (
                 <>
                   <textarea
