@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useVol } from '../App.jsx';
 import QuarterHourSelect from './QuarterHourSelect.jsx';
+import { call as docentMail } from '../lib/docentMail.js';
 import { updateTourRequestStatus, updateTourRequestNotes, addTourToCalendar, setTourRequestCalendarEventId, setTourRequestArchived } from '../lib/db.js';
 
 const GOLD = '#886c44';
@@ -102,6 +103,74 @@ function AddToCalendarRow({ request, onScheduled }) {
 // and now act on -- tour requests coming in from the public site's Docent
 // Tour Form. Reads/writes nsh_form_responses directly (same table Portal's
 // notification trigger inserts into), so it's always current.
+// Email the person who made this request from docents@, and see the emails already exchanged with them.
+function SendEmailRow({ request }) {
+  const a = request.answers || {};
+  const email = String(a.dt_email || '').trim();
+  const first = String(a.dt_first || '').trim();
+  const [open, setOpen] = useState(false);
+  const [thread, setThread] = useState(null);
+  const [subject, setSubject] = useState('Your North Star House tour request');
+  const [body, setBody] = useState(`Hi ${first || 'there'},
+
+
+
+Thank you,
+North Star House Docents`);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  if (!email) return null;
+
+  async function toggle() {
+    const next = !open; setOpen(next); setMsg(null);
+    if (next && thread === null) {
+      const l = await docentMail({ action: 'list' });
+      setThread(l.success ? l.messages.filter(m => m.person_email === email.toLowerCase()).sort((x, y) => new Date(x.created_at) - new Date(y.created_at)) : []);
+    }
+  }
+  async function send() {
+    if (busy || !subject.trim() || !body.trim()) return;
+    setBusy(true); setMsg(null);
+    const r = await docentMail({ action: 'send', to: email, subject: subject.trim(), body: body.trim(), name: `${first} ${a.dt_last || ''}`.trim() });
+    setBusy(false);
+    if (!r.success) { setMsg({ bad: true, text: r.error || 'Could not send.' }); return; }
+    setThread(t => [...(t || []), r.message].filter(Boolean));
+    setMsg({ text: 'Sent from docents@. Their reply shows in the Docents Inbox.' });
+    setBody(`Hi ${first || 'there'},
+
+
+
+Thank you,
+North Star House Docents`);
+  }
+  return (
+    <div style={{ marginTop: 8 }}>
+      <button type="button" onClick={toggle} className="btn-ghost" style={{ fontSize: 12, padding: '6px 12px' }}>{open ? 'Close email' : '✉ Send Email'}</button>
+      {open && (
+        <div style={{ marginTop: 8, padding: 10, background: '#faf7f1', border: '0.5px solid var(--border)', borderRadius: 8 }}>
+          {thread && thread.length > 0 && (
+            <div style={{ maxHeight: 200, overflowY: 'auto', display: 'grid', gap: 6, marginBottom: 8 }}>
+              {thread.map(m => (
+                <div key={m.id} style={{ justifySelf: m.direction === 'outgoing' ? 'end' : 'start', maxWidth: '90%', background: m.direction === 'outgoing' ? '#f1e9db' : '#fff', border: '0.5px solid var(--border)', borderRadius: 8, padding: '6px 9px' }}>
+                  <div style={{ fontSize: 10.5, color: 'var(--muted)' }}>{m.direction === 'outgoing' ? (m.sent_by || 'Docents') : (m.person_name || email)} · {fmtWhen(m.created_at)}</div>
+                  <div style={{ fontSize: 12, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{m.body}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 4 }}>To: {email}</div>
+          <input value={subject} onChange={e => setSubject(e.target.value)} style={{ ...inputSm, width: '100%', boxSizing: 'border-box', marginBottom: 6 }} />
+          <textarea value={body} onChange={e => setBody(e.target.value)} rows={6} style={{ ...inputSm, width: '100%', boxSizing: 'border-box', fontFamily: 'inherit', resize: 'vertical' }} />
+          <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <button type="button" onClick={send} disabled={busy} className="btn-primary" style={{ fontSize: 12, padding: '6px 14px' }}>{busy ? 'Sending…' : 'Send'}</button>
+            {msg && <span style={{ fontSize: 12, color: msg.bad ? '#a04545' : '#2e6b4f' }}>{msg.text}</span>}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function TourRequestsCard({ requests }) {
   const { volunteer, session, setView } = useVol();
   const [items, setItems] = useState(requests);
@@ -205,6 +274,7 @@ export default function TourRequestsCard({ requests }) {
               setItems(prev => prev.map(x => (x.id === r.id ? { ...x, calendar_event_id: eventId || x.calendar_event_id } : x)));
               if (!r.tour_status) handleStatusChange(r.id, 'Scheduled Tour');
             }} />
+            <SendEmailRow request={r} />
             <div style={{ marginTop: 8 }}>
               {editingNotesId === r.id ? (
                 <>
