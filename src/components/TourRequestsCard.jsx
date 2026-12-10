@@ -5,6 +5,12 @@ import { call as docentMail } from '../lib/docentMail.js';
 import { updateTourRequestStatus, updateTourRequestNotes, addTourToCalendar, setTourRequestCalendarEventId, setTourRequestArchived } from '../lib/db.js';
 
 const GOLD = '#886c44';
+const BROWN = '#6b5232';
+const CREAM = '#faf7f1';
+const TAN = '#c9aa71';
+const GREEN = '#8fb08a';
+const LINE = '#e8dcc6';
+const SERIF = "'Cardo','Georgia',serif";
 
 // 'Handled by Venue Team' is set from the Portal when a request turns out to be a wedding or event inquiry and the venue
 // team has replied (no docent tour needed).
@@ -21,9 +27,38 @@ export function fmtWhen(iso) {
   catch { return iso; }
 }
 
-const inputSm = { fontSize: 12, padding: '5px 8px', borderRadius: 6, border: '0.5px solid var(--border)', background: '#fff', color: 'var(--text)' };
+const inputSm = { fontSize: 12, padding: '6px 9px', borderRadius: 8, border: '0.5px solid var(--border)', background: '#fff', color: 'var(--text)' };
 
-function AddToCalendarRow({ request, onScheduled }) {
+const ICONS = {
+  mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></>,
+  phone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" />,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>,
+  users: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M18 14.5a6 6 0 013.5 5.5" /></>,
+  chat: <path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.3A8 8 0 1121 12z" />,
+  coins: <><ellipse cx="9" cy="7" rx="6" ry="3" /><path d="M3 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7M15 10.5c3 0 6 1.2 6 2.8v4c0 1.7-2.7 3-6 3-2 0-3.8-.5-4.9-1.3" /></>,
+  archive: <><rect x="3" y="4" width="18" height="5" rx="1" /><path d="M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9M10 13h4" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
+};
+function Ic({ n, size = 18, color = GOLD, sw = 1.7 }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>{ICONS[n]}</svg>;
+}
+const btnOutline = { display: 'inline-flex', alignItems: 'center', gap: 7, background: '#fff', color: BROWN, border: `1px solid ${TAN}`, borderRadius: 10, padding: '8px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' };
+const btnPrimary = { ...btnOutline, background: `linear-gradient(180deg, ${GOLD}, ${BROWN})`, color: '#fff', border: `1px solid ${BROWN}`, boxShadow: '0 1px 2px rgba(60,40,10,0.25)' };
+const cap = { fontSize: 10, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: GOLD };
+
+function Flourish({ children, right }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <div style={{ fontFamily: SERIF, fontSize: 26, fontWeight: 700, color: BROWN, lineHeight: 1.1 }}>{children}</div>
+      <div style={{ flex: 1, height: 1, background: `linear-gradient(90deg, ${TAN}, transparent)`, minWidth: 14 }} />
+      <span style={{ color: GOLD, fontSize: 15 }}>✦</span>
+      <div style={{ flex: 1, height: 1, background: `linear-gradient(270deg, ${TAN}, transparent)`, minWidth: 14 }} />
+      {right}
+    </div>
+  );
+}
+
+function AddToCalendar({ request, onScheduled }) {
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');
@@ -44,13 +79,7 @@ function AddToCalendarRow({ request, onScheduled }) {
       a.dt_notes ? `Notes: ${a.dt_notes}` : null,
     ].filter(Boolean).join('\n');
     try {
-      const res = await addTourToCalendar({
-        summary: `Docent Tour with ${name}`,
-        description,
-        date,
-        startTime: time,
-        durationMin: 60,
-      });
+      const res = await addTourToCalendar({ summary: `Docent Tour with ${name}`, description, date, startTime: time, durationMin: 60 });
       if (res.ok) {
         setResult({ ok: true, htmlLink: res.htmlLink });
         setOpen(false);
@@ -66,46 +95,30 @@ function AddToCalendarRow({ request, onScheduled }) {
     }
   }
 
-  // request.calendar_event_id is the persisted record of a past success
-  // (survives a reload); result.ok is this session's own fresh success
-  // (carries the htmlLink the persisted id alone doesn't).
   if (result?.ok || request.calendar_event_id) {
     return (
-      <div style={{ fontSize: 12, color: '#2e7d32', marginTop: 8 }}>
-        ✓ Added to Calendar{result?.htmlLink && <> — <a href={result.htmlLink} target="_blank" rel="noreferrer" style={{ color: '#2e7d32' }}>view</a></>}
-      </div>
+      <span style={{ ...btnOutline, cursor: 'default', color: '#2e7d32', borderColor: '#b9d9bb', background: '#f3faf3' }}>
+        <Ic n="calendar" size={16} color="#2e7d32" /> Added to Calendar{result?.htmlLink && <a href={result.htmlLink} target="_blank" rel="noreferrer" style={{ color: '#2e7d32', fontWeight: 500 }}>view</a>}
+      </span>
     );
   }
-
+  if (!open) {
+    return <button type="button" onClick={() => setOpen(true)} style={btnOutline}><Ic n="calendar" size={16} /> Add to Calendar</button>;
+  }
   return (
-    <div style={{ marginTop: 8 }}>
-      {!open ? (
-        <button type="button" onClick={() => setOpen(true)} className="btn-ghost" style={{ fontSize: 11, padding: '5px 10px' }}>
-          + Add Scheduled Docent Tour to Calendar
-        </button>
-      ) : (
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
-          <input type="date" aria-label="Tour date" disabled={saving} value={date} onChange={e => setDate(e.target.value)} style={inputSm} />
-          <QuarterHourSelect ariaLabel="Tour time" disabled={saving} value={time} onChange={setTime} style={inputSm} />
-          <button type="button" onClick={handleConfirm} disabled={saving || !date || !time} className="btn-gold" style={{ fontSize: 11, padding: '5px 12px', opacity: (saving || !date || !time) ? 0.6 : 1 }}>
-            {saving ? 'Adding…' : 'Confirm'}
-          </button>
-          <button type="button" disabled={saving} onClick={() => { setOpen(false); setResult(null); }} className="btn-ghost" style={{ fontSize: 11, padding: '5px 10px' }}>Cancel</button>
-        </div>
-      )}
-      {result?.ok === false && <div style={{ fontSize: 11, color: '#c0392b', marginTop: 4 }}>{result.error}</div>}
-    </div>
+    <span style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+      <input type="date" aria-label="Tour date" disabled={saving} value={date} onChange={e => setDate(e.target.value)} style={inputSm} />
+      <QuarterHourSelect ariaLabel="Tour time" disabled={saving} value={time} onChange={setTime} style={inputSm} />
+      <button type="button" onClick={handleConfirm} disabled={saving || !date || !time} style={{ ...btnPrimary, padding: '7px 14px', opacity: (saving || !date || !time) ? 0.6 : 1 }}>{saving ? 'Adding…' : 'Confirm'}</button>
+      <button type="button" disabled={saving} onClick={() => { setOpen(false); setResult(null); }} style={{ ...btnOutline, padding: '7px 12px' }}>Cancel</button>
+      {result?.ok === false && <span style={{ fontSize: 11, color: '#c0392b' }}>{result.error}</span>}
+    </span>
   );
 }
 
-// Docents don't have Portal access, so this (shown on both their main
-// Dashboard and their Docents area page) is the only place they can see --
-// and now act on -- tour requests coming in from the public site's Docent
-// Tour Form. Reads/writes nsh_form_responses directly (same table Portal's
-// notification trigger inserts into), so it's always current.
 // Email history with the person who made this request (newest first, tan = from North Star House, green = from them),
-// plus a Send email button that writes to them from docents@.
-function SendEmailRow({ request }) {
+// the compose box (opened by Send Email / Suggest New Date), and the internal note.
+function EmailHistoryCard({ request, composeReq, note }) {
   const a = request.answers || {};
   const email = String(a.dt_email || '').trim();
   const first = String(a.dt_first || '').trim();
@@ -123,7 +136,10 @@ function SendEmailRow({ request }) {
     if (!email) return;
     docentMail({ action: 'list' }).then(l => setThread(l.success ? l.messages.filter(m => m.person_email === email.toLowerCase()).sort((x, y) => new Date(y.created_at) - new Date(x.created_at)) : []));
   }, [email]);
-  if (!email) return null;
+  useEffect(() => {
+    if (!composeReq) return;
+    setSubject(composeReq.subject); setBody(composeReq.body); setCompose(true); setMsg(null);
+  }, [composeReq]);
 
   async function send() {
     if (busy || !subject.trim() || !body.trim()) return;
@@ -138,45 +154,72 @@ function SendEmailRow({ request }) {
     const l = await docentMail({ action: 'sync' });
     const m = await docentMail({ action: 'list' });
     if (m.success) setThread(m.messages.filter(x => x.person_email === email.toLowerCase()).sort((x, y) => new Date(y.created_at) - new Date(x.created_at)));
-    if (!l.success) setMsg({ bad: true, text: l.error || 'Could not check for new mail.' }); else setMsg({ text: l.imported ? l.imported + ' new message' + (l.imported === 1 ? '' : 's') + '.' : 'No new mail.' });
+    setMsg(!l.success ? { bad: true, text: l.error || 'Could not check for new mail.' } : { text: l.imported ? l.imported + ' new message' + (l.imported === 1 ? '' : 's') + '.' : 'No new mail.' });
   }
-  const swatch = c => <span style={{ display: 'inline-block', width: 11, height: 11, background: c, borderRadius: 2, marginRight: 6, verticalAlign: '-1px' }} />;
+  const swatch = c => <span style={{ display: 'inline-block', width: 13, height: 13, background: c, borderRadius: 3, marginRight: 7, verticalAlign: '-2px' }} />;
+  const { r, editingNotesId, notesDraft, setNotesDraft, savingNotesId, startEditingNotes, cancelEditingNotes, handleSaveNotes } = note;
+
   return (
-    <div style={{ marginTop: 16, paddingTop: 14, borderTop: '0.5px solid var(--border-light)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-        <div style={{ fontFamily: "'Cardo','Georgia',serif", fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>Email history</div>
-        <div style={{ display: 'flex', gap: 6 }}>
-          <button type="button" onClick={refresh} className="btn-ghost" style={{ fontSize: 11, padding: '5px 10px' }}>Check for replies</button>
-          <button type="button" onClick={() => { setCompose(c => !c); setMsg(null); }} className="btn-ghost" style={{ fontSize: 12, padding: '5px 12px' }}>✉ {compose ? 'Cancel' : 'Send email'}</button>
-        </div>
+    <div style={{ marginTop: 14, padding: '18px 22px', background: '#fff', border: `1px solid ${LINE}`, borderRadius: 14, boxShadow: '0 1px 4px rgba(60,40,10,0.07)' }}>
+      <Flourish right={
+        editingNotesId === r.id ? null :
+        <button type="button" onClick={() => startEditingNotes(r.id)} style={btnOutline}><Ic n="plus" size={15} /> {r.internal_notes ? 'Edit Note' : 'Add Note'}</button>
+      }>Email History</Flourish>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', margin: '12px 0', fontSize: 12.5, color: '#6b5f4d' }}>
+        <span>{swatch(TAN)}From North Star House</span><span>{swatch(GREEN)}From the client</span>
+        {email && <button type="button" onClick={refresh} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: GOLD, fontSize: 12, fontWeight: 600, cursor: 'pointer', textDecoration: 'underline' }}>Check for replies</button>}
       </div>
-      <div style={{ fontSize: 11, color: 'var(--muted)', margin: '6px 0 8px' }}>{swatch('#c9aa71')}From North Star House &nbsp; {swatch('#8fb08a')}From the client</div>
-      {compose && (
-        <div style={{ margin: '0 0 10px', padding: 10, background: '#faf7f1', border: '0.5px solid var(--border)', borderRadius: 8 }}>
-          <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 4 }}>To: {fullName} · {email}</div>
-          <input value={subject} onChange={e => setSubject(e.target.value)} style={{ ...inputSm, width: '100%', boxSizing: 'border-box', marginBottom: 6 }} />
-          <textarea value={body} onChange={e => setBody(e.target.value)} rows={6} style={{ ...inputSm, width: '100%', boxSizing: 'border-box', fontFamily: 'inherit', resize: 'vertical' }} />
-          <div style={{ marginTop: 6 }}><button type="button" onClick={send} disabled={busy} className="btn-primary" style={{ fontSize: 12, padding: '6px 14px' }}>{busy ? 'Sending…' : 'Send'}</button></div>
+
+      {(r.internal_notes || editingNotesId === r.id) && (
+        <div style={{ marginBottom: 12, padding: '10px 14px', background: CREAM, border: `1px solid ${LINE}`, borderRadius: 10 }}>
+          <div style={{ ...cap, marginBottom: 5 }}>Internal note</div>
+          {editingNotesId === r.id ? (
+            <>
+              <textarea value={notesDraft[r.id] || ''} onChange={e => setNotesDraft(prev => ({ ...prev, [r.id]: e.target.value }))} placeholder="Add Internal Notes Here" rows={3} autoFocus
+                style={{ ...inputSm, width: '100%', boxSizing: 'border-box', resize: 'vertical', fontFamily: 'inherit' }} />
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 6 }}>
+                <button type="button" onClick={() => cancelEditingNotes(r.id)} disabled={savingNotesId === r.id} style={{ ...btnOutline, padding: '5px 12px', fontSize: 12 }}>Cancel</button>
+                <button type="button" onClick={() => handleSaveNotes(r.id)} disabled={savingNotesId === r.id} style={{ ...btnPrimary, padding: '5px 14px', fontSize: 12, opacity: savingNotesId === r.id ? 0.6 : 1 }}>{savingNotesId === r.id ? 'Saving…' : 'Save Note'}</button>
+              </div>
+            </>
+          ) : <div style={{ fontSize: 13.5, color: 'var(--text)', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>{r.internal_notes}</div>}
         </div>
       )}
-      {msg && <div style={{ fontSize: 12, marginBottom: 6, color: msg.bad ? '#a04545' : '#2e6b4f' }}>{msg.text}</div>}
-      {thread === null ? <div style={{ fontSize: 12, color: 'var(--muted)' }}>Loading…</div>
-        : thread.length === 0 ? <div style={{ fontSize: 12, color: 'var(--muted)', fontStyle: 'italic' }}>No emails yet.</div>
-        : thread.map(m => {
+
+      {compose && (
+        <div style={{ margin: '0 0 12px', padding: 12, background: CREAM, border: `1px solid ${LINE}`, borderRadius: 10 }}>
+          <div style={{ fontSize: 11.5, color: 'var(--muted)', marginBottom: 6 }}>To: {fullName} · {email} · from docents@</div>
+          <input value={subject} onChange={e => setSubject(e.target.value)} style={{ ...inputSm, width: '100%', boxSizing: 'border-box', marginBottom: 6 }} />
+          <textarea value={body} onChange={e => setBody(e.target.value)} rows={7} style={{ ...inputSm, width: '100%', boxSizing: 'border-box', fontFamily: 'inherit', resize: 'vertical' }} />
+          <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
+            <button type="button" onClick={send} disabled={busy} style={{ ...btnPrimary, padding: '7px 18px', opacity: busy ? 0.6 : 1 }}>{busy ? 'Sending…' : 'Send'}</button>
+            <button type="button" onClick={() => setCompose(false)} style={{ ...btnOutline, padding: '7px 14px' }}>Cancel</button>
+          </div>
+        </div>
+      )}
+      {msg && <div style={{ fontSize: 12.5, marginBottom: 8, color: msg.bad ? '#a04545' : '#2e6b4f' }}>{msg.text}</div>}
+
+      {thread === null ? <div style={{ fontSize: 13, color: 'var(--muted)' }}>Loading…</div>
+        : thread.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '22px 10px', background: CREAM, borderRadius: 12 }}>
+            <Ic n="mail" size={34} color={GOLD} sw={1.4} />
+            <div style={{ fontStyle: 'italic', fontSize: 14, color: '#5a4a33', marginTop: 6 }}>No emails yet.</div>
+          </div>
+        ) : thread.map(m => {
           const out = m.direction === 'outgoing';
           const open = openId === m.id;
           return (
-            <div key={m.id} style={{ marginBottom: 6, background: out ? '#faf4ea' : '#eef4ec', borderLeft: '3px solid ' + (out ? '#c9aa71' : '#8fb08a'), borderRadius: 8 }}>
-              <button type="button" onClick={() => setOpenId(open ? null : m.id)} style={{ display: 'flex', width: '100%', alignItems: 'center', gap: 8, textAlign: 'left', background: 'none', border: 'none', padding: '9px 12px', cursor: 'pointer', flexWrap: 'wrap' }}>
+            <div key={m.id} style={{ marginBottom: 8, background: out ? '#faf4ea' : '#eef4ec', borderLeft: '4px solid ' + (out ? TAN : GREEN), borderRadius: 10 }}>
+              <button type="button" onClick={() => setOpenId(open ? null : m.id)} style={{ display: 'flex', width: '100%', alignItems: 'center', gap: 8, textAlign: 'left', background: 'none', border: 'none', padding: '11px 14px', cursor: 'pointer', flexWrap: 'wrap', fontFamily: 'inherit' }}>
                 <span style={{ fontSize: 10, color: out ? '#8a6a3a' : '#4a6b45' }}>{open ? '▼' : '▶'}</span>
-                <span style={{ fontSize: 13, fontWeight: 700, color: out ? '#8a6a3a' : '#3f6a45' }}>{out ? 'Reply from ' + (m.sent_by || 'the docents') : 'Message from ' + (m.person_name || fullName)}</span>
-                <span style={{ fontSize: 12, color: 'var(--muted)' }}>{out ? '· Sent to the client' : '· ' + m.person_email}</span>
-                <span style={{ fontSize: 11, color: 'var(--muted)', marginLeft: 'auto' }}>{fmtWhen(m.created_at)}</span>
+                <span style={{ fontSize: 14, fontWeight: 700, color: out ? '#8a6a3a' : '#3f6a45' }}>{out ? 'Reply from ' + (m.sent_by || 'the docents') : 'Message from ' + (m.person_name || fullName)}</span>
+                <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>{out ? '· Sent to the client' : '· ' + m.person_email}</span>
+                <span style={{ fontSize: 12, color: 'var(--muted)', marginLeft: 'auto' }}>{fmtWhen(m.created_at)}</span>
               </button>
               {open && (
-                <div style={{ padding: '0 14px 12px 28px' }}>
-                  <div style={{ fontSize: 12, fontWeight: 600, color: '#555', marginBottom: 4 }}>{m.subject}</div>
-                  <div style={{ fontSize: 13, whiteSpace: 'pre-wrap', wordBreak: 'break-word', color: 'var(--text)' }}>{m.body}</div>
+                <div style={{ padding: '0 16px 14px 30px' }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 600, color: '#555', marginBottom: 4 }}>{m.subject}</div>
+                  <div style={{ fontSize: 14, whiteSpace: 'pre-wrap', wordBreak: 'break-word', color: 'var(--text)', lineHeight: 1.5 }}>{m.body}</div>
                 </div>
               )}
             </div>
@@ -186,6 +229,10 @@ function SendEmailRow({ request }) {
   );
 }
 
+// Docents don't have Portal access, so this (shown on both their main
+// Dashboard and their Docents area page) is the only place they can see --
+// and act on -- tour requests coming in from the public site's Docent
+// Tour Form.
 export default function TourRequestsCard({ requests }) {
   const { volunteer, session, setView } = useVol();
   const [items, setItems] = useState(requests);
@@ -194,6 +241,7 @@ export default function TourRequestsCard({ requests }) {
   const [notesDraft, setNotesDraft] = useState({});
   const [savingNotesId, setSavingNotesId] = useState(null);
   const [editingNotesId, setEditingNotesId] = useState(null);
+  const [composeReqs, setComposeReqs] = useState({});
 
   useEffect(() => {
     setItems(requests);
@@ -221,12 +269,10 @@ export default function TourRequestsCard({ requests }) {
     setNotesDraft(prev => ({ ...prev, [id]: items.find(r => r.id === id)?.internal_notes || '' }));
     setEditingNotesId(id);
   }
-
   function cancelEditingNotes(id) {
     setNotesDraft(prev => ({ ...prev, [id]: items.find(r => r.id === id)?.internal_notes || '' }));
     setEditingNotesId(null);
   }
-
   async function handleSaveNotes(id) {
     if (savingNotesId === id) return;
     setSavingNotesId(id);
@@ -238,137 +284,114 @@ export default function TourRequestsCard({ requests }) {
     }
     setSavingNotesId(null);
   }
+  function openCompose(r, kind) {
+    const a = r.answers || {};
+    const first = String(a.dt_first || '').trim() || 'there';
+    const subject = kind === 'newdate' ? 'Rescheduling your North Star House tour' : 'Your North Star House tour request';
+    const body = kind === 'newdate'
+      ? `Hi ${first},\n\nThank you for your interest in a private tour of North Star House. Unfortunately we are not able to host a tour on ${a.dt_dates || 'the date you requested'}. Would another date work for your group? Please send us a few dates that suit you and we will do our best to make one work.\n\nThank you,\nNorth Star House Docents`
+      : `Hi ${first},\n\n\n\nThank you,\nNorth Star House Docents`;
+    setComposeReqs(prev => ({ ...prev, [r.id]: { subject, body, n: ((prev[r.id] || {}).n || 0) + 1 } }));
+  }
 
   return (
-    <div className="card" style={{ marginBottom: 14 }}>
-      <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--gold)', textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 12 }}>
+    <div style={{ marginBottom: 14 }}>
+      <div style={{ fontFamily: SERIF, fontSize: 13, fontWeight: 700, color: GOLD, textTransform: 'uppercase', letterSpacing: 1.6, margin: '0 2px 12px' }}>
         Recent Tour Requests
       </div>
       {items.length === 0 ? (
-        <div style={{ fontSize: 12, color: 'var(--muted)', fontStyle: 'italic' }}>No tour requests yet.</div>
-      ) : items.map((r, i) => {
+        <div className="card" style={{ fontSize: 13, color: 'var(--muted)', fontStyle: 'italic' }}>No tour requests yet.</div>
+      ) : items.map(r => {
         const a = r.answers || {};
         const name = `${a.dt_first || ''} ${a.dt_last || ''}`.trim() || 'Someone';
         const statusStyle = r.tour_status ? (STATUS_COLORS[r.tour_status] || { bg: '#f0ebe2', color: GOLD }) : null;
+        const raw = String(a.dt_notes || '');
+        const cut = raw.search(/Tour cost estimate:/i);
+        const message = (cut >= 0 ? raw.slice(0, cut) : raw).trim();
+        const estimate = cut >= 0 ? raw.slice(cut).replace(/^Tour cost estimate:\s*/i, '').trim() : '';
+        const facts = [
+          ['mail', 'Email', a.dt_email && <a href={'mailto:' + a.dt_email} style={{ color: 'inherit', textDecoration: 'none', wordBreak: 'break-all' }}>{a.dt_email}</a>],
+          ['phone', 'Phone', a.dt_phone && <a href={'tel:' + String(a.dt_phone).replace(/[^0-9+]/g, '')} style={{ color: 'inherit', textDecoration: 'none' }}>{a.dt_phone}</a>],
+          ['calendar', 'Preferred date(s)', a.dt_dates],
+          ['users', 'Participants', a.dt_count],
+        ].filter(x => x[2]);
         return (
-          <div key={r.id} style={{ marginBottom: 16, padding: '16px 18px', background: '#fff', border: '0.5px solid var(--border)', borderLeft: '4px solid ' + (statusStyle ? statusStyle.color : '#d9cfbe'), borderRadius: 12, boxShadow: '0 1px 3px rgba(60,40,10,0.06)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap' }}>
-              <div>
-                <div style={{ fontFamily: "'Cardo','Georgia',serif", fontSize: 20, fontWeight: 700, color: 'var(--text)', lineHeight: 1.2 }}>{name}</div>
-                <div style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 3 }}>Requested {fmtWhen(r.created_at)}</div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                {savingId === r.id && <span style={{ fontSize: 11, color: 'var(--muted)' }}>Saving…</span>}
-                <select
-                  value={r.tour_status || ''}
-                  disabled={savingId === r.id}
-                  onChange={e => handleStatusChange(r.id, e.target.value)}
-                  style={{
-                    fontSize: 12, fontWeight: statusStyle ? 700 : 500, padding: '6px 10px', borderRadius: 999,
-                    border: statusStyle ? '1px solid transparent' : '0.5px solid var(--border)',
-                    background: statusStyle ? statusStyle.bg : '#fff',
-                    color: statusStyle ? statusStyle.color : 'var(--text)',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <option value="">Set status…</option>
-                  {TOUR_STATUS_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
-                </select>
-              </div>
-            </div>
+          <div key={r.id} style={{ marginBottom: 22 }}>
+            <div style={{ padding: '18px 22px', background: 'linear-gradient(180deg,#fffdf9,#fbf6ec)', border: `1px solid ${LINE}`, borderRadius: 14, boxShadow: '0 1px 4px rgba(60,40,10,0.07)' }}>
+              <Flourish right={<div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#6b5f4d', whiteSpace: 'nowrap' }}><Ic n="calendar" size={17} />{fmtWhen(r.created_at)}</div>}>{name}</Flourish>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px 18px', marginTop: 14, padding: '12px 14px', background: '#faf7f1', borderRadius: 10 }}>
-              {[
-                ['Email', a.dt_email && <a href={'mailto:' + a.dt_email} style={{ color: GOLD, textDecoration: 'none', wordBreak: 'break-all' }}>{a.dt_email}</a>],
-                ['Phone', a.dt_phone && <a href={'tel:' + String(a.dt_phone).replace(/[^0-9+]/g, '')} style={{ color: GOLD, textDecoration: 'none' }}>{a.dt_phone}</a>],
-                ['Preferred dates', a.dt_dates],
-                ['Participants', a.dt_count],
-              ].filter(x => x[1]).map(([label, value]) => (
-                <div key={label}>
-                  <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 0.9, textTransform: 'uppercase', color: 'var(--muted)', marginBottom: 2 }}>{label}</div>
-                  <div style={{ fontSize: 13.5, color: 'var(--text)', fontWeight: 500 }}>{value}</div>
+              {facts.length > 0 && (
+                <div style={{ display: 'flex', flexWrap: 'wrap', marginTop: 16, background: '#fff', border: `1px solid ${LINE}`, borderRadius: 12 }}>
+                  {facts.map(([icon, label, value], i) => (
+                    <div key={label} style={{ flex: '1 1 160px', display: 'flex', alignItems: 'center', gap: 11, padding: '12px 16px', borderLeft: i ? `1px solid ${LINE}` : 'none', minWidth: 0 }}>
+                      <span style={{ width: 38, height: 38, borderRadius: 10, background: '#f5ede0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Ic n={icon} size={19} /></span>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ ...cap, color: '#8a7a5f', fontSize: 9.5 }}>{label}</div>
+                        <div style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--text)', marginTop: 1 }}>{value}</div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-
-            {(() => {
-              const raw = String(a.dt_notes || '');
-              const cut = raw.search(/Tour cost estimate:/i);
-              const message = (cut >= 0 ? raw.slice(0, cut) : raw).trim();
-              const estimate = cut >= 0 ? raw.slice(cut).replace(/^Tour cost estimate:\s*/i, '').trim() : '';
-              return (
-                <>
-                  {message && (
-                    <div style={{ marginTop: 12, padding: '10px 14px', borderLeft: '3px solid #c9aa71', background: '#fffdf8', fontSize: 14, lineHeight: 1.5, color: 'var(--text)', whiteSpace: 'pre-wrap' }}>{message}</div>
-                  )}
-                  {estimate && (
-                    <div style={{ marginTop: 10, display: 'inline-block', fontSize: 12, fontWeight: 600, color: '#6b5232', background: '#f1e9db', borderRadius: 999, padding: '4px 12px' }}>Estimate: {estimate.replace(/\.$/, '')}</div>
-                  )}
-                </>
-              );
-            })()}
-
-            <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <div style={{ flex: '1 1 auto' }}>
-                <AddToCalendarRow request={r} onScheduled={eventId => {
-              setItems(prev => prev.map(x => (x.id === r.id ? { ...x, calendar_event_id: eventId || x.calendar_event_id } : x)));
-              if (!r.tour_status) handleStatusChange(r.id, 'Scheduled Tour');
-            }} />
-              </div>
-              <button type="button" onClick={() => handleArchive(r.id)} disabled={archivingId === r.id}
-                title="Move to Past Tours" className="btn-ghost" style={{ fontSize: 11, padding: '6px 12px' }}>
-                {archivingId === r.id ? 'Archiving…' : 'Archive'}
-              </button>
-            </div>
-            <SendEmailRow request={r} />
-            <div style={{ marginTop: 14, paddingTop: 12, borderTop: '0.5px solid var(--border-light)' }}>
-              <div style={{ fontFamily: "'Cardo','Georgia',serif", fontSize: 17, fontWeight: 700, color: 'var(--text)', marginBottom: 8 }}>Internal notes</div>
-              {editingNotesId === r.id ? (
-                <>
-                  <textarea
-                    value={notesDraft[r.id] || ''}
-                    onChange={e => setNotesDraft(prev => ({ ...prev, [r.id]: e.target.value }))}
-                    placeholder="Add Internal Notes Here"
-                    rows={2}
-                    autoFocus
-                    style={{ ...inputSm, width: '100%', boxSizing: 'border-box', resize: 'vertical', fontFamily: 'inherit' }}
-                  />
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 4 }}>
-                    <button type="button" onClick={() => cancelEditingNotes(r.id)} disabled={savingNotesId === r.id}
-                      className="btn-ghost" style={{ fontSize: 11, padding: '4px 10px' }}>
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSaveNotes(r.id)}
-                      disabled={savingNotesId === r.id}
-                      className="btn-gold"
-                      style={{ fontSize: 11, padding: '4px 10px', opacity: savingNotesId === r.id ? 0.6 : 1 }}
-                    >
-                      {savingNotesId === r.id ? 'Saving…' : 'Save Note'}
-                    </button>
-                  </div>
-                </>
-              ) : r.internal_notes ? (
-                <div style={{ background: 'var(--light)', border: '0.5px solid var(--border)', borderRadius: 8, padding: '8px 10px' }}>
-                  <div style={{ fontSize: 12, color: 'var(--text)', whiteSpace: 'pre-wrap' }}>{r.internal_notes}</div>
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 6 }}>
-                    <button type="button" onClick={() => startEditingNotes(r.id)} className="btn-ghost" style={{ fontSize: 11, padding: '3px 10px' }}>
-                      Edit Note
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <button type="button" onClick={() => startEditingNotes(r.id)} className="btn-ghost" style={{ fontSize: 11, padding: '5px 10px' }}>
-                  + Add Note
-                </button>
               )}
+
+              {message && (
+                <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', marginTop: 12, padding: '12px 16px', background: '#f3ede2', borderRadius: 12 }}>
+                  <Ic n="chat" size={26} sw={1.5} />
+                  <div style={{ minWidth: 0 }}>
+                    <div style={cap}>Client question</div>
+                    <div style={{ fontSize: 15, lineHeight: 1.5, color: 'var(--text)', marginTop: 3, whiteSpace: 'pre-wrap' }}>{message}</div>
+                  </div>
+                </div>
+              )}
+
+              {estimate && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', marginTop: 12, padding: '11px 16px', background: '#fbf3df', border: `1px solid ${TAN}`, borderRadius: 12 }}>
+                  <Ic n="coins" size={26} sw={1.5} />
+                  <span style={{ ...cap, letterSpacing: 1.2, fontSize: 11 }}>Tour cost estimate</span>
+                  <span style={{ width: 1, alignSelf: 'stretch', background: TAN, opacity: 0.6 }} />
+                  <span style={{ fontSize: 14.5, color: 'var(--text)' }}>{estimate.replace(/\.$/, '')}</span>
+                </div>
+              )}
+
+              <div style={{ marginTop: 16, paddingTop: 14, borderTop: `1px solid ${LINE}`, display: 'flex', gap: 28, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+                <div>
+                  <div style={{ ...cap, marginBottom: 6 }}>Status</div>
+                  <select
+                    value={r.tour_status || ''}
+                    disabled={savingId === r.id}
+                    onChange={e => handleStatusChange(r.id, e.target.value)}
+                    style={{
+                      fontSize: 13.5, fontWeight: statusStyle ? 700 : 500, padding: '9px 14px', borderRadius: 10,
+                      border: statusStyle ? `1px solid ${statusStyle.color}33` : `1px solid ${LINE}`,
+                      background: statusStyle ? statusStyle.bg : '#fff', color: statusStyle ? statusStyle.color : 'var(--text)', cursor: 'pointer', fontFamily: 'inherit',
+                    }}
+                  >
+                    <option value="">Set status…</option>
+                    {TOUR_STATUS_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                  </select>
+                  {savingId === r.id && <span style={{ fontSize: 11, color: 'var(--muted)', marginLeft: 8 }}>Saving…</span>}
+                </div>
+                <div style={{ flex: 1, minWidth: 260 }}>
+                  <div style={{ ...cap, marginBottom: 6 }}>Actions</div>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                    {a.dt_email && <button type="button" onClick={() => openCompose(r, 'newdate')} style={btnPrimary}><Ic n="calendar" size={16} color="#fff" /> Suggest New Date</button>}
+                    <AddToCalendar request={r} onScheduled={eventId => {
+                      setItems(prev => prev.map(x => (x.id === r.id ? { ...x, calendar_event_id: eventId || x.calendar_event_id } : x)));
+                      if (!r.tour_status) handleStatusChange(r.id, 'Scheduled Tour');
+                    }} />
+                    {a.dt_email && <button type="button" onClick={() => openCompose(r, 'send')} style={btnOutline}><Ic n="mail" size={16} /> Send Email</button>}
+                    <button type="button" onClick={() => handleArchive(r.id)} disabled={archivingId === r.id} title="Move to Past Tours" style={{ ...btnOutline, background: '#f3efe8', color: '#6b5f4d', borderColor: '#d9cfbe' }}><Ic n="archive" size={16} color="#6b5f4d" /> {archivingId === r.id ? 'Archiving…' : 'Archive'}</button>
+                  </div>
+                </div>
+              </div>
             </div>
+
+            <EmailHistoryCard request={r} composeReq={composeReqs[r.id]} note={{ r, editingNotesId, notesDraft, setNotesDraft, savingNotesId, startEditingNotes, cancelEditingNotes, handleSaveNotes }} />
           </div>
         );
       })}
       <button type="button" onClick={() => setView('past-tours')} className="btn-ghost"
-        style={{ display: 'block', width: '100%', marginTop: 14, fontSize: 12 }}>
+        style={{ display: 'block', width: '100%', marginTop: 6, fontSize: 12 }}>
         Past Tours
       </button>
     </div>
