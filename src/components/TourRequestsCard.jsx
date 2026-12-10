@@ -103,70 +103,85 @@ function AddToCalendarRow({ request, onScheduled }) {
 // and now act on -- tour requests coming in from the public site's Docent
 // Tour Form. Reads/writes nsh_form_responses directly (same table Portal's
 // notification trigger inserts into), so it's always current.
-// Email the person who made this request from docents@, and see the emails already exchanged with them.
+// Email history with the person who made this request (newest first, tan = from North Star House, green = from them),
+// plus a Send email button that writes to them from docents@.
 function SendEmailRow({ request }) {
   const a = request.answers || {};
   const email = String(a.dt_email || '').trim();
   const first = String(a.dt_first || '').trim();
-  const [open, setOpen] = useState(false);
+  const fullName = `${first} ${a.dt_last || ''}`.trim() || email;
+  const greet = `Hi ${first || 'there'},\n\n\n\nThank you,\nNorth Star House Docents`;
   const [thread, setThread] = useState(null);
+  const [openId, setOpenId] = useState(null);
+  const [compose, setCompose] = useState(false);
   const [subject, setSubject] = useState('Your North Star House tour request');
-  const [body, setBody] = useState(`Hi ${first || 'there'},
-
-
-
-Thank you,
-North Star House Docents`);
+  const [body, setBody] = useState(greet);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
+
+  useEffect(() => {
+    if (!email) return;
+    docentMail({ action: 'list' }).then(l => setThread(l.success ? l.messages.filter(m => m.person_email === email.toLowerCase()).sort((x, y) => new Date(y.created_at) - new Date(x.created_at)) : []));
+  }, [email]);
   if (!email) return null;
 
-  async function toggle() {
-    const next = !open; setOpen(next); setMsg(null);
-    if (next && thread === null) {
-      const l = await docentMail({ action: 'list' });
-      setThread(l.success ? l.messages.filter(m => m.person_email === email.toLowerCase()).sort((x, y) => new Date(x.created_at) - new Date(y.created_at)) : []);
-    }
-  }
   async function send() {
     if (busy || !subject.trim() || !body.trim()) return;
     setBusy(true); setMsg(null);
-    const r = await docentMail({ action: 'send', to: email, subject: subject.trim(), body: body.trim(), name: `${first} ${a.dt_last || ''}`.trim() });
+    const r = await docentMail({ action: 'send', to: email, subject: subject.trim(), body: body.trim(), name: fullName });
     setBusy(false);
     if (!r.success) { setMsg({ bad: true, text: r.error || 'Could not send.' }); return; }
-    setThread(t => [...(t || []), r.message].filter(Boolean));
-    setMsg({ text: 'Sent from docents@. Their reply shows in the Docents Inbox.' });
-    setBody(`Hi ${first || 'there'},
-
-
-
-Thank you,
-North Star House Docents`);
+    setThread(t => [r.message, ...(t || [])].filter(Boolean));
+    setMsg({ text: 'Sent from docents@.' }); setCompose(false); setBody(greet);
   }
+  async function refresh() {
+    const l = await docentMail({ action: 'sync' });
+    const m = await docentMail({ action: 'list' });
+    if (m.success) setThread(m.messages.filter(x => x.person_email === email.toLowerCase()).sort((x, y) => new Date(y.created_at) - new Date(x.created_at)));
+    if (!l.success) setMsg({ bad: true, text: l.error || 'Could not check for new mail.' }); else setMsg({ text: l.imported ? l.imported + ' new message' + (l.imported === 1 ? '' : 's') + '.' : 'No new mail.' });
+  }
+  const swatch = c => <span style={{ display: 'inline-block', width: 11, height: 11, background: c, borderRadius: 2, marginRight: 6, verticalAlign: '-1px' }} />;
   return (
-    <div style={{ marginTop: 8 }}>
-      <button type="button" onClick={toggle} className="btn-ghost" style={{ fontSize: 12, padding: '6px 12px' }}>{open ? 'Close email' : '✉ Send Email'}</button>
-      {open && (
-        <div style={{ marginTop: 8, padding: 10, background: '#faf7f1', border: '0.5px solid var(--border)', borderRadius: 8 }}>
-          {thread && thread.length > 0 && (
-            <div style={{ maxHeight: 200, overflowY: 'auto', display: 'grid', gap: 6, marginBottom: 8 }}>
-              {thread.map(m => (
-                <div key={m.id} style={{ justifySelf: m.direction === 'outgoing' ? 'end' : 'start', maxWidth: '90%', background: m.direction === 'outgoing' ? '#f1e9db' : '#fff', border: '0.5px solid var(--border)', borderRadius: 8, padding: '6px 9px' }}>
-                  <div style={{ fontSize: 10.5, color: 'var(--muted)' }}>{m.direction === 'outgoing' ? (m.sent_by || 'Docents') : (m.person_name || email)} · {fmtWhen(m.created_at)}</div>
-                  <div style={{ fontSize: 12, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{m.body}</div>
-                </div>
-              ))}
-            </div>
-          )}
-          <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 4 }}>To: {email}</div>
+    <div style={{ marginTop: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+        <div style={{ fontFamily: "'Cardo','Georgia',serif", fontSize: 16, fontWeight: 600, color: 'var(--text)' }}>Email history</div>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button type="button" onClick={refresh} className="btn-ghost" style={{ fontSize: 11, padding: '5px 10px' }}>Check for replies</button>
+          <button type="button" onClick={() => { setCompose(c => !c); setMsg(null); }} className="btn-ghost" style={{ fontSize: 12, padding: '5px 12px' }}>✉ {compose ? 'Cancel' : 'Send email'}</button>
+        </div>
+      </div>
+      <div style={{ fontSize: 11, color: 'var(--muted)', margin: '6px 0 8px' }}>{swatch('#c9aa71')}From North Star House &nbsp; {swatch('#8fb08a')}From the client</div>
+      {compose && (
+        <div style={{ margin: '0 0 10px', padding: 10, background: '#faf7f1', border: '0.5px solid var(--border)', borderRadius: 8 }}>
+          <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 4 }}>To: {fullName} · {email}</div>
           <input value={subject} onChange={e => setSubject(e.target.value)} style={{ ...inputSm, width: '100%', boxSizing: 'border-box', marginBottom: 6 }} />
           <textarea value={body} onChange={e => setBody(e.target.value)} rows={6} style={{ ...inputSm, width: '100%', boxSizing: 'border-box', fontFamily: 'inherit', resize: 'vertical' }} />
-          <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <button type="button" onClick={send} disabled={busy} className="btn-primary" style={{ fontSize: 12, padding: '6px 14px' }}>{busy ? 'Sending…' : 'Send'}</button>
-            {msg && <span style={{ fontSize: 12, color: msg.bad ? '#a04545' : '#2e6b4f' }}>{msg.text}</span>}
-          </div>
+          <div style={{ marginTop: 6 }}><button type="button" onClick={send} disabled={busy} className="btn-primary" style={{ fontSize: 12, padding: '6px 14px' }}>{busy ? 'Sending…' : 'Send'}</button></div>
         </div>
       )}
+      {msg && <div style={{ fontSize: 12, marginBottom: 6, color: msg.bad ? '#a04545' : '#2e6b4f' }}>{msg.text}</div>}
+      {thread === null ? <div style={{ fontSize: 12, color: 'var(--muted)' }}>Loading…</div>
+        : thread.length === 0 ? <div style={{ fontSize: 12, color: 'var(--muted)', fontStyle: 'italic' }}>No emails yet.</div>
+        : thread.map(m => {
+          const out = m.direction === 'outgoing';
+          const open = openId === m.id;
+          return (
+            <div key={m.id} style={{ marginBottom: 6, background: out ? '#faf4ea' : '#eef4ec', borderLeft: '3px solid ' + (out ? '#c9aa71' : '#8fb08a'), borderRadius: 8 }}>
+              <button type="button" onClick={() => setOpenId(open ? null : m.id)} style={{ display: 'flex', width: '100%', alignItems: 'center', gap: 8, textAlign: 'left', background: 'none', border: 'none', padding: '9px 12px', cursor: 'pointer', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: 10, color: out ? '#8a6a3a' : '#4a6b45' }}>{open ? '▼' : '▶'}</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: out ? '#8a6a3a' : '#3f6a45' }}>{out ? 'Reply from ' + (m.sent_by || 'the docents') : 'Message from ' + (m.person_name || fullName)}</span>
+                <span style={{ fontSize: 12, color: 'var(--muted)' }}>{out ? '· Sent to the client' : '· ' + m.person_email}</span>
+                <span style={{ fontSize: 11, color: 'var(--muted)', marginLeft: 'auto' }}>{fmtWhen(m.created_at)}</span>
+              </button>
+              {open && (
+                <div style={{ padding: '0 14px 12px 28px' }}>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: '#555', marginBottom: 4 }}>{m.subject}</div>
+                  <div style={{ fontSize: 13, whiteSpace: 'pre-wrap', wordBreak: 'break-word', color: 'var(--text)' }}>{m.body}</div>
+                </div>
+              )}
+            </div>
+          );
+        })}
     </div>
   );
 }
