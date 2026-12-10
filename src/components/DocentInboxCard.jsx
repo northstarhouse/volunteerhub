@@ -30,7 +30,7 @@ export default function DocentInboxCard() {
   const [reply, setReply] = useState('');
   const [subject, setSubject] = useState('');
   const [toEmail, setToEmail] = useState('');
-  const [toName, setToName] = useState('');
+  const [requesters, setRequesters] = useState([]);
   const bottom = useRef(null);
 
   async function load(sync) {
@@ -39,6 +39,7 @@ export default function DocentInboxCard() {
       const s = await call({ action: 'sync' });
       if (!s.success) setStatus({ bad: true, text: s.error || 'Could not check the inbox.' });
     }
+    call({ action: 'requesters' }).then(q => { if (q.success) setRequesters(q.requesters); });
     const l = await call({ action: 'list' });
     if (l.success) setMsgs(l.messages); else { setMsgs(m => m || []); setStatus({ bad: true, text: l.error || 'Could not load messages.' }); }
     setBusy('');
@@ -69,12 +70,12 @@ export default function DocentInboxCard() {
     const to = sel === 'new' ? toEmail.trim() : sel;
     if (!to || !subject.trim() || !reply.trim()) { setStatus({ bad: true, text: 'Add who it is to, a subject, and a message.' }); return; }
     setBusy('Sending…'); setStatus(null);
-    const r = await call({ action: 'send', to, subject: subject.trim(), body: reply.trim(), name: sel === 'new' ? toName.trim() : (cur && cur.name) });
+    const r = await call({ action: 'send', to, subject: subject.trim(), body: reply.trim(), name: sel === 'new' ? ((requesters.find(x => x.email === to.toLowerCase()) || {}).name || '') : (cur && cur.name) });
     setBusy('');
     if (!r.success) { setStatus({ bad: true, text: r.error || 'Could not send.' }); return; }
     setReply('');
     if (r.message) setMsgs(m => [r.message, ...(m || [])]);
-    if (sel === 'new') { setSel(to.toLowerCase()); setToEmail(''); setToName(''); }
+    if (sel === 'new') { setSel(to.toLowerCase()); setToEmail(''); }
     setStatus({ text: 'Sent from docents@. Their answer will show here after you tap Check for new mail.' });
   }
 
@@ -83,7 +84,7 @@ export default function DocentInboxCard() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
         <div>
           <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: 1.2 }}>Docents Inbox</div>
-          <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>docents@thenorthstarhouse.org · read and reply to emails from the Hub</div>
+          <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>Private tour requests only · emails with the people who requested a tour, sent from docents@</div>
         </div>
         <button type="button" onClick={() => setOpen(o => !o)} style={btn(!open, false)}>{open ? 'Close' : 'Open inbox'}</button>
       </div>
@@ -92,7 +93,7 @@ export default function DocentInboxCard() {
         <div style={{ marginTop: 14 }}>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>
             <button type="button" disabled={!!busy} onClick={() => load(true)} style={btn(false, !!busy)}>Check for new mail</button>
-            <button type="button" disabled={!!busy} onClick={() => { setSel('new'); setSubject(''); setReply(''); setStatus(null); }} style={btn(false, !!busy)}>New email</button>
+            <button type="button" disabled={!!busy} onClick={() => { setSel('new'); setSubject(''); setReply(''); setStatus(null); }} style={btn(false, !!busy)}>Email a tour requester</button>
             {busy && <span style={{ fontSize: 12, color: 'var(--muted)' }}>{busy}</span>}
             {status && <span role="status" style={{ fontSize: 12, color: status.bad ? '#a04545' : '#2e6b4f' }}>{status.text}</span>}
           </div>
@@ -100,7 +101,7 @@ export default function DocentInboxCard() {
           <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-start' }}>
             <div style={{ flex: '1 1 230px', maxWidth: 320, border: '0.5px solid var(--border)', borderRadius: 10, overflow: 'hidden', maxHeight: 460, overflowY: 'auto', background: '#fff' }}>
               {msgs === null ? <div style={{ padding: 14, fontSize: 13, color: 'var(--muted)' }}>Loading…</div>
-                : convos.length === 0 ? <div style={{ padding: 14, fontSize: 13, color: 'var(--muted)' }}>No correspondence yet.</div>
+                : convos.length === 0 ? <div style={{ padding: 14, fontSize: 13, color: 'var(--muted)' }}>No correspondence yet with tour requesters.</div>
                 : convos.map((c, i) => (
                   <button key={c.email} type="button" onClick={() => pick(c)} style={{ display: 'block', width: '100%', textAlign: 'left', background: sel === c.email ? '#f7f3ec' : '#fff', border: 'none', borderTop: i ? '0.5px solid var(--border)' : 'none', padding: '10px 12px', cursor: 'pointer' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
@@ -113,11 +114,13 @@ export default function DocentInboxCard() {
             </div>
 
             <div style={{ flex: '2 1 320px', minWidth: 0 }}>
-              {sel === null && <div style={{ fontSize: 13, color: 'var(--muted)', padding: '10px 2px' }}>Choose a conversation, or start a new email.</div>}
+              {sel === null && <div style={{ fontSize: 13, color: 'var(--muted)', padding: '10px 2px' }}>Choose a conversation, or email someone who requested a tour.</div>}
               {sel === 'new' && (
                 <div style={{ display: 'grid', gap: 8, marginBottom: 10 }}>
-                  <input value={toName} onChange={e => setToName(e.target.value)} placeholder="Their name (optional)" style={inp} />
-                  <input value={toEmail} onChange={e => setToEmail(e.target.value)} placeholder="Their email address" style={inp} />
+                  <select value={toEmail} onChange={e => setToEmail(e.target.value)} style={inp}>
+                    <option value="">Choose a person who requested a tour…</option>
+                    {requesters.map(q => <option key={q.email} value={q.email}>{q.name} · {q.email}</option>)}
+                  </select>
                 </div>
               )}
               {cur && (
