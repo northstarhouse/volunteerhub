@@ -38,6 +38,9 @@ const emptyForm = {
   notes: '',
 };
 
+// Construction reimbursements name the project they belong to (stored in event_name, like an event for Events).
+const CONSTRUCTION_PROJECTS = ['North Terrace', 'Mudroom', 'Main Stairway', 'Library'];
+
 function ReimbursementForm({ vol, session, events, editing, onDone, onCancel }) {
   const [form, setForm] = useState(() => editing ? {
     description: editing.description || '',
@@ -45,8 +48,9 @@ function ReimbursementForm({ vol, session, events, editing, onDone, onCancel }) 
     date: editing.date || today(),
     operationalArea: editing.area || OPERATIONAL_AREAS[0],
     eventName: editing.event_name || '',
+    projectSel: editing.area === 'Construction' && editing.event_name ? (CONSTRUCTION_PROJECTS.includes(editing.event_name) ? editing.event_name : 'Other') : '',
     notes: editing.notes || '',
-  } : emptyForm);
+  } : { ...emptyForm, projectSel: '' });
   const [files, setFiles] = useState([]);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
@@ -54,16 +58,18 @@ function ReimbursementForm({ vol, session, events, editing, onDone, onCancel }) 
   const fileInputRef = useRef(null);
 
   const isEvents = form.operationalArea === 'Events';
+  const isConstruction = form.operationalArea === 'Construction';
   const canSubmit = form.description.trim()
     && Number(form.amount) > 0
     && form.date
-    && (!isEvents || form.eventName);
+    && (!isEvents || form.eventName)
+    && (!isConstruction || (form.projectSel && (form.projectSel !== 'Other' || form.eventName.trim())));
 
   function buildPayload(status) {
     const fullName = `${vol['First Name'] || ''} ${vol['Last Name'] || ''}`.trim();
     return {
       area: form.operationalArea,
-      event_name: isEvents ? form.eventName : null,
+      event_name: (isEvents || isConstruction) ? form.eventName.trim() : null,
       type: isInKind ? 'In-Kind' : 'Purchase',
       description: form.description.trim(),
       amount: parseFloat(form.amount) || 0,
@@ -165,10 +171,26 @@ function ReimbursementForm({ vol, session, events, editing, onDone, onCancel }) 
       <div style={{ marginBottom: 10 }}>
         <div className="label">Operational Area</div>
         <select className="input" style={{ appearance: 'auto' }} value={form.operationalArea}
-          onChange={e => setForm(f => ({ ...f, operationalArea: e.target.value, eventName: '' }))}>
+          onChange={e => setForm(f => ({ ...f, operationalArea: e.target.value, eventName: '', projectSel: '' }))}>
           {OPERATIONAL_AREAS.map(a => <option key={a} value={a}>{a}</option>)}
         </select>
       </div>
+
+      {isConstruction && (
+        <div style={{ marginBottom: 10 }}>
+          <div className="label">Project</div>
+          <select className="input" style={{ appearance: 'auto' }} value={form.projectSel}
+            onChange={e => { const v = e.target.value; setForm(f => ({ ...f, projectSel: v, eventName: v === 'Other' ? '' : v })); }}>
+            <option value="">Choose a project…</option>
+            {CONSTRUCTION_PROJECTS.map(n => <option key={n} value={n}>{n}</option>)}
+            <option value="Other">Other</option>
+          </select>
+          {form.projectSel === 'Other' && (
+            <input className="input" style={{ marginTop: 6 }} value={form.eventName}
+              onChange={e => setForm(f => ({ ...f, eventName: e.target.value }))} placeholder="Which project?" />
+          )}
+        </div>
+      )}
 
       {isEvents && (
         <div style={{ marginBottom: 10 }}>
