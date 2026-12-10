@@ -42,14 +42,14 @@ const ICONS = {
 function Ic({ n, size = 18, color = GOLD, sw = 1.7 }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>{ICONS[n]}</svg>;
 }
-const btnOutline = { display: 'inline-flex', alignItems: 'center', gap: 7, background: '#fff', color: BROWN, border: `1px solid ${TAN}`, borderRadius: 10, padding: '8px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' };
+const btnOutline = { display: 'inline-flex', alignItems: 'center', gap: 7, background: '#fff', color: BROWN, border: `1px solid ${TAN}`, borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' };
 const btnPrimary = { ...btnOutline, background: `linear-gradient(180deg, ${GOLD}, ${BROWN})`, color: '#fff', border: `1px solid ${BROWN}`, boxShadow: '0 1px 2px rgba(60,40,10,0.25)' };
 const cap = { fontSize: 10, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: GOLD };
 
 function Flourish({ children, right }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-      <div style={{ fontFamily: SERIF, fontSize: 26, fontWeight: 700, color: BROWN, lineHeight: 1.1 }}>{children}</div>
+      <div style={{ fontFamily: SERIF, fontSize: 21, fontWeight: 700, color: BROWN, lineHeight: 1.1 }}>{children}</div>
       <div style={{ flex: 1, height: 1, background: `linear-gradient(90deg, ${TAN}, transparent)`, minWidth: 14 }} />
       <span style={{ color: GOLD, fontSize: 15 }}>✦</span>
       <div style={{ flex: 1, height: 1, background: `linear-gradient(270deg, ${TAN}, transparent)`, minWidth: 14 }} />
@@ -160,7 +160,7 @@ function EmailHistoryCard({ request, composeReq, note }) {
   const { r, editingNotesId, notesDraft, setNotesDraft, savingNotesId, startEditingNotes, cancelEditingNotes, handleSaveNotes } = note;
 
   return (
-    <div style={{ marginTop: 14, padding: '18px 22px', background: '#fff', border: `1px solid ${LINE}`, borderRadius: 14, boxShadow: '0 1px 4px rgba(60,40,10,0.07)' }}>
+    <div style={{ marginTop: 10, padding: '14px 16px', background: '#fff', border: `1px solid ${LINE}`, borderRadius: 14, boxShadow: '0 1px 4px rgba(60,40,10,0.07)' }}>
       <Flourish right={
         editingNotesId === r.id ? null :
         <button type="button" onClick={() => startEditingNotes(r.id)} style={btnOutline}><Ic n="plus" size={15} /> {r.internal_notes ? 'Edit Note' : 'Add Note'}</button>
@@ -317,17 +317,17 @@ export default function TourRequestsCard({ requests }) {
         ].filter(x => x[2]);
         return (
           <div key={r.id} style={{ marginBottom: 22 }}>
-            <div style={{ padding: '18px 22px', background: 'linear-gradient(180deg,#fffdf9,#fbf6ec)', border: `1px solid ${LINE}`, borderRadius: 14, boxShadow: '0 1px 4px rgba(60,40,10,0.07)' }}>
+            <div style={{ padding: '14px 16px', background: '#fff', border: `1px solid ${LINE}`, borderRadius: 14, boxShadow: '0 1px 4px rgba(60,40,10,0.07)' }}>
               <Flourish right={<div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#6b5f4d', whiteSpace: 'nowrap' }}><Ic n="calendar" size={17} />{fmtWhen(r.created_at)}</div>}>{name}</Flourish>
 
               {facts.length > 0 && (
-                <div style={{ display: 'flex', flexWrap: 'wrap', marginTop: 16, background: '#fff', border: `1px solid ${LINE}`, borderRadius: 12 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', marginTop: 12, border: `1px solid ${LINE}`, borderRadius: 10 }}>
                   {facts.map(([icon, label, value], i) => (
-                    <div key={label} style={{ flex: '1 1 160px', display: 'flex', alignItems: 'center', gap: 11, padding: '12px 16px', borderLeft: i ? `1px solid ${LINE}` : 'none', minWidth: 0 }}>
-                      <span style={{ width: 38, height: 38, borderRadius: 10, background: '#f5ede0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Ic n={icon} size={19} /></span>
+                    <div key={label} style={{ flex: '1 1 45%', display: 'flex', alignItems: 'center', gap: 9, padding: '8px 11px', borderLeft: i % 2 ? `1px solid ${LINE}` : 'none', borderTop: i > 1 ? `1px solid ${LINE}` : 'none', minWidth: 0 }}>
+                      <span style={{ width: 30, height: 30, borderRadius: 8, background: '#f5ede0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Ic n={icon} size={16} /></span>
                       <div style={{ minWidth: 0 }}>
                         <div style={{ ...cap, color: '#8a7a5f', fontSize: 9.5 }}>{label}</div>
-                        <div style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--text)', marginTop: 1 }}>{value}</div>
+                        <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text)', marginTop: 1, overflowWrap: 'anywhere', lineHeight: 1.25 }}>{value}</div>
                       </div>
                     </div>
                   ))}
@@ -335,25 +335,25 @@ export default function TourRequestsCard({ requests }) {
               )}
 
               {message && (
-                <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', marginTop: 12, padding: '12px 16px', background: '#f3ede2', borderRadius: 12 }}>
-                  <Ic n="chat" size={26} sw={1.5} />
+                <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginTop: 10, padding: '9px 12px', background: '#fff', border: `1px solid ${LINE}`, borderLeft: `3px solid ${TAN}`, borderRadius: 10 }}>
+                  <Ic n="chat" size={20} sw={1.5} />
                   <div style={{ minWidth: 0 }}>
                     <div style={cap}>Client question</div>
-                    <div style={{ fontSize: 15, lineHeight: 1.5, color: 'var(--text)', marginTop: 3, whiteSpace: 'pre-wrap' }}>{message}</div>
+                    <div style={{ fontSize: 13, lineHeight: 1.4, color: 'var(--text)', marginTop: 2, whiteSpace: 'pre-wrap' }}>{message}</div>
                   </div>
                 </div>
               )}
 
               {estimate && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', marginTop: 12, padding: '11px 16px', background: '#fbf3df', border: `1px solid ${TAN}`, borderRadius: 12 }}>
-                  <Ic n="coins" size={26} sw={1.5} />
-                  <span style={{ ...cap, letterSpacing: 1.2, fontSize: 11 }}>Tour cost estimate</span>
-                  <span style={{ width: 1, alignSelf: 'stretch', background: TAN, opacity: 0.6 }} />
-                  <span style={{ fontSize: 14.5, color: 'var(--text)' }}>{estimate.replace(/\.$/, '')}</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10, padding: '8px 12px', background: '#fff', border: `1px solid ${TAN}`, borderRadius: 10 }}>
+                  <Ic n="coins" size={20} sw={1.5} />
+                  <div style={{ minWidth: 0 }}>
+                  <div style={{ ...cap, fontSize: 9.5 }}>Tour cost estimate</div>
+                  <div style={{ fontSize: 12.5, color: 'var(--text)', marginTop: 1 }}>{estimate.replace(/\.$/, '')}</div></div>
                 </div>
               )}
 
-              <div style={{ marginTop: 16, paddingTop: 14, borderTop: `1px solid ${LINE}`, display: 'flex', gap: 28, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+              <div style={{ marginTop: 12, paddingTop: 10, borderTop: `1px solid ${LINE}`, display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-end' }}>
                 <div>
                   <div style={{ ...cap, marginBottom: 6 }}>Status</div>
                   <select
@@ -361,7 +361,7 @@ export default function TourRequestsCard({ requests }) {
                     disabled={savingId === r.id}
                     onChange={e => handleStatusChange(r.id, e.target.value)}
                     style={{
-                      fontSize: 13.5, fontWeight: statusStyle ? 700 : 500, padding: '9px 14px', borderRadius: 10,
+                      fontSize: 12.5, fontWeight: statusStyle ? 700 : 500, padding: '6px 10px', borderRadius: 8,
                       border: statusStyle ? `1px solid ${statusStyle.color}33` : `1px solid ${LINE}`,
                       background: statusStyle ? statusStyle.bg : '#fff', color: statusStyle ? statusStyle.color : 'var(--text)', cursor: 'pointer', fontFamily: 'inherit',
                     }}
