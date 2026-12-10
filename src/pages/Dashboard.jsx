@@ -10,6 +10,7 @@ import {
 } from '../lib/db.js';
 import TourRequestsCard from '../components/TourRequestsCard.jsx';
 import PublicTourRsvpsCard from '../components/PublicTourRsvpsCard.jsx';
+import DocentInboxCard from '../components/DocentInboxCard.jsx';
 import EventsVotingCard from '../components/EventsVotingCard.jsx';
 import MediaChecklistCard from '../components/MediaChecklistCard.jsx';
 
@@ -578,6 +579,7 @@ export default function Dashboard() {
           {/* Left: Hours snapshot + My Area cards */}
           <div>
             {isMediaAccount && <MediaChecklistCard />}
+            {isDocent && <DocentInboxCard />}
             {isDocent && <PublicTourRsvpsCard />}
             {isDocent && <TourRequestsCard requests={tourRequests} />}
             {!myTeams.includes('Staff') && <HoursSnapshotCard data={hoursData} />}

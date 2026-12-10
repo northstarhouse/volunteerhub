@@ -8,6 +8,7 @@ import {
 } from '../lib/db.js';
 import TourRequestsCard from '../components/TourRequestsCard.jsx';
 import PublicTourRsvpsCard from '../components/PublicTourRsvpsCard.jsx';
+import DocentInboxCard from '../components/DocentInboxCard.jsx';
 
 const GOLD = '#886c44';
 
@@ -259,6 +260,7 @@ function AreaDetail({ area, showBack, onBack }) {
         <div style={{ fontSize: 13, color: 'var(--muted)', textAlign: 'center', padding: 20 }}>Loading…</div>
       ) : (
         <>
+          {area === 'Docents' && <DocentInboxCard />}
           {area === 'Docents' && <PublicTourRsvpsCard />}
           {area === 'Docents' && <TourRequestsCard requests={tourRequests} />}
           <ReflectionCard update={update} />
