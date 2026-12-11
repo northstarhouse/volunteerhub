@@ -46,10 +46,10 @@ const btnOutline = { display: 'inline-flex', alignItems: 'center', gap: 7, backg
 const btnPrimary = { ...btnOutline, background: `linear-gradient(180deg, ${GOLD}, ${BROWN})`, color: '#fff', border: `1px solid ${BROWN}`, boxShadow: '0 1px 2px rgba(60,40,10,0.25)' };
 const cap = { fontSize: 10, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: GOLD };
 
-function Flourish({ children, right }) {
+function Flourish({ children, right, size = 17 }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-      <div style={{ fontFamily: SERIF, fontSize: 21, fontWeight: 700, color: BROWN, lineHeight: 1.1, whiteSpace: 'nowrap' }}>{children}</div>
+      <div style={{ fontFamily: SERIF, fontSize: size, fontWeight: 700, color: BROWN, lineHeight: 1.1, whiteSpace: 'nowrap' }}>{children}</div>
       <div style={{ flex: 1, height: 1, background: `linear-gradient(90deg, ${TAN}, transparent)`, minWidth: 14 }} />
       <span style={{ color: GOLD, fontSize: 15 }}>✦</span>
       <div style={{ flex: 1, height: 1, background: `linear-gradient(270deg, ${TAN}, transparent)`, minWidth: 14 }} />
@@ -160,8 +160,9 @@ function EmailHistoryCard({ request, composeReq, note, onClose }) {
   const { r, editingNotesId, notesDraft, setNotesDraft, savingNotesId, startEditingNotes, cancelEditingNotes, handleSaveNotes } = note;
 
   return (
-    <div style={{ marginTop: 10, padding: '14px 16px', background: '#fff', border: `1px solid ${LINE}`, borderRadius: 14, boxShadow: '0 1px 4px rgba(60,40,10,0.07)' }}>
-      <Flourish right={
+    <div style={{ marginTop: 0, padding: '10px 16px 12px', background: '#fff', border: `1px solid ${LINE}`, borderTop: `1px dashed ${TAN}`, borderRadius: '0 0 14px 14px', boxShadow: '0 1px 4px rgba(60,40,10,0.07)', animation: 'nshHistoryPop .22s ease-out', transformOrigin: 'top' }}>
+      <style>{'@keyframes nshHistoryPop{from{opacity:0;transform:translateY(-8px) scaleY(.96)}to{opacity:1;transform:none}}'}</style>
+      <Flourish size={13} right={
         <span style={{ display: 'inline-flex', gap: 6, flexShrink: 0 }}>
           {editingNotesId !== r.id && <button type="button" onClick={() => startEditingNotes(r.id)} style={{ ...btnOutline, padding: '5px 9px' }}><Ic n="plus" size={14} /> {r.internal_notes ? 'Note' : 'Add Note'}</button>}
           <button type="button" onClick={onClose} title="Hide" style={{ ...btnOutline, padding: '5px 9px' }}>✕</button>
@@ -321,7 +322,7 @@ export default function TourRequestsCard({ requests }) {
         ].filter(x => x[2]);
         return (
           <div key={r.id} style={{ marginBottom: 22 }}>
-            <div style={{ padding: '14px 16px', background: '#fff', border: `1px solid ${LINE}`, borderRadius: 14, boxShadow: '0 1px 4px rgba(60,40,10,0.07)' }}>
+            <div style={{ padding: '14px 16px', background: '#fff', border: `1px solid ${LINE}`, borderRadius: histOpen[r.id] ? '14px 14px 0 0' : 14, boxShadow: '0 1px 4px rgba(60,40,10,0.07)' }}>
               <Flourish right={<div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#6b5f4d', whiteSpace: 'nowrap' }}><Ic n="calendar" size={17} />{fmtWhen(r.created_at)}</div>}>{name}</Flourish>
 
               {facts.length > 0 && (
@@ -353,7 +354,7 @@ export default function TourRequestsCard({ requests }) {
                   <Ic n="coins" size={20} sw={1.5} />
                   <div style={{ minWidth: 0 }}>
                   <div style={{ ...cap, fontSize: 9.5 }}>Tour cost estimate</div>
-                  <div style={{ fontSize: 12.5, color: 'var(--text)', marginTop: 1 }}>{estimate.replace(/\.$/, '')}</div></div>
+                  <div style={{ fontSize: 12.5, color: 'var(--text)', marginTop: 1 }}>{(estimate.match(/\$[\d,]+(?:\.\d+)?/) || [estimate.replace(/\.$/, '')])[0]}</div></div>
                 </div>
               )}
 
@@ -379,12 +380,7 @@ export default function TourRequestsCard({ requests }) {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ ...cap, marginBottom: 6 }}>Actions</div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                    {a.dt_email && <button type="button" onClick={() => openCompose(r, 'newdate')} style={btnPrimary}><Ic n="calendar" size={16} color="#fff" /> Suggest New Date</button>}
-                    <AddToCalendar request={r} onScheduled={eventId => {
-                      setItems(prev => prev.map(x => (x.id === r.id ? { ...x, calendar_event_id: eventId || x.calendar_event_id } : x)));
-                      if (!r.tour_status) handleStatusChange(r.id, 'Scheduled Tour');
-                    }} />
-                    {a.dt_email && <button type="button" onClick={() => openCompose(r, 'send')} style={btnOutline}><Ic n="mail" size={16} /> Send Email</button>}
+                    {a.dt_email && <button type="button" onClick={() => openCompose(r, 'send')} style={btnPrimary}><Ic n="mail" size={16} color="#fff" /> Send new email</button>}
                   </div>
                 </div>
               </div>
