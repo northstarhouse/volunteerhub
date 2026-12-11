@@ -252,6 +252,22 @@ export default function TourRequestsCard({ requests }) {
   const [editingNotesId, setEditingNotesId] = useState(null);
   const [composeReqs, setComposeReqs] = useState({});
   const [histOpen, setHistOpen] = useState({});
+  const [waiting, setWaiting] = useState({}); // email -> true when their latest message is a reply we haven't answered
+
+  useEffect(() => {
+    let alive = true;
+    const load = () => docentMail({ action: 'list' }).then(l => {
+      if (!alive || !l || !l.success) return;
+      const latest = {};
+      (l.messages || []).forEach(m => { const k = String(m.person_email || '').toLowerCase(); if (!latest[k] || new Date(m.created_at) > new Date(latest[k].created_at)) latest[k] = m; });
+      const w = {}; Object.keys(latest).forEach(k => { if (latest[k].direction === 'incoming') w[k] = true; });
+      setWaiting(w);
+    }).catch(() => null);
+    const check = () => docentMail({ action: 'sync' }).then(() => load()).catch(() => load());
+    check();
+    const t = setInterval(check, 60000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
 
   useEffect(() => {
     setItems(requests);
@@ -348,7 +364,7 @@ export default function TourRequestsCard({ requests }) {
         return (
           <div key={r.id} style={{ marginBottom: 22 }}>
             <div style={{ padding: '14px 16px', background: '#fff', border: `1px solid ${LINE}`, borderRadius: histOpen[r.id] ? '14px 14px 0 0' : 14, boxShadow: '0 1px 4px rgba(60,40,10,0.07)' }}>
-              <Flourish right={<div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#6b5f4d', whiteSpace: 'nowrap' }}><Ic n="calendar" size={15} />{fmtWhen(r.created_at)}</div>}>{name}</Flourish>
+              <Flourish right={<div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#6b5f4d', whiteSpace: 'nowrap' }}>{waiting[String(a.dt_email || '').trim().toLowerCase()] && <button type="button" onClick={() => setHistOpen(prev => ({ ...prev, [r.id]: true }))} style={{ border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 10.5, fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase', color: '#fff', background: '#b8463a', borderRadius: 999, padding: '3px 9px' }}>New reply</button>}<Ic n="calendar" size={15} />{fmtWhen(r.created_at)}</div>}>{name}</Flourish>
 
               {facts.length > 0 && (
                 <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.8fr) minmax(0, 1fr)', marginTop: 12, border: `1px solid ${LINE}`, borderRadius: 10 }}>
