@@ -320,6 +320,25 @@ export default function TourRequestsCard({ requests }) {
           ['calendar', 'Preferred date(s)', a.dt_dates],
           ['users', 'Participants', a.dt_count],
         ].filter(x => x[2]);
+        const statusEl = (
+          <div>
+            <div style={{ ...cap, marginBottom: 6 }}>Status</div>
+            <select
+              value={r.tour_status || ''}
+              disabled={savingId === r.id}
+              onChange={e => handleStatusChange(r.id, e.target.value)}
+              style={{
+                fontSize: 12.5, fontWeight: statusStyle ? 700 : 500, padding: '6px 10px', borderRadius: 8,
+                border: statusStyle ? `1px solid ${statusStyle.color}33` : `1px solid ${LINE}`,
+                background: statusStyle ? statusStyle.bg : '#fff', color: statusStyle ? statusStyle.color : 'var(--text)', cursor: 'pointer', fontFamily: 'inherit',
+              }}
+            >
+              <option value="">Set status…</option>
+              {TOUR_STATUS_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+            </select>
+            {savingId === r.id && <span style={{ fontSize: 11, color: 'var(--muted)', marginLeft: 8 }}>Saving…</span>}
+          </div>
+        );
         return (
           <div key={r.id} style={{ marginBottom: 22 }}>
             <div style={{ padding: '14px 16px', background: '#fff', border: `1px solid ${LINE}`, borderRadius: histOpen[r.id] ? '14px 14px 0 0' : 14, boxShadow: '0 1px 4px rgba(60,40,10,0.07)' }}>
@@ -350,32 +369,17 @@ export default function TourRequestsCard({ requests }) {
               )}
 
               {estimate && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10, padding: '8px 12px', background: '#fff', border: `1px solid ${TAN}`, borderRadius: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 10, padding: '8px 12px', background: '#fff', border: `1px solid ${TAN}`, borderRadius: 10 }}>
                   <Ic n="coins" size={20} sw={1.5} />
                   <div style={{ minWidth: 0 }}>
                   <div style={{ ...cap, fontSize: 9.5 }}>Tour cost estimate</div>
                   <div style={{ fontSize: 12.5, color: 'var(--text)', marginTop: 1 }}>{(estimate.match(/\$[\d,]+(?:\.\d+)?/) || [estimate.replace(/\.$/, '')])[0]}</div></div>
+                  <div style={{ marginLeft: 'auto' }}>{statusEl}</div>
                 </div>
               )}
 
               <div style={{ marginTop: 12, paddingTop: 10, borderTop: `1px solid ${LINE}`, display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-                <div>
-                  <div style={{ ...cap, marginBottom: 6 }}>Status</div>
-                  <select
-                    value={r.tour_status || ''}
-                    disabled={savingId === r.id}
-                    onChange={e => handleStatusChange(r.id, e.target.value)}
-                    style={{
-                      fontSize: 12.5, fontWeight: statusStyle ? 700 : 500, padding: '6px 10px', borderRadius: 8,
-                      border: statusStyle ? `1px solid ${statusStyle.color}33` : `1px solid ${LINE}`,
-                      background: statusStyle ? statusStyle.bg : '#fff', color: statusStyle ? statusStyle.color : 'var(--text)', cursor: 'pointer', fontFamily: 'inherit',
-                    }}
-                  >
-                    <option value="">Set status…</option>
-                    {TOUR_STATUS_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
-                  </select>
-                  {savingId === r.id && <span style={{ fontSize: 11, color: 'var(--muted)', marginLeft: 8 }}>Saving…</span>}
-                </div>
+                {!estimate && statusEl}
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ ...cap, marginBottom: 6 }}>Actions</div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
