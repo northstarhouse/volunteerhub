@@ -315,7 +315,7 @@ export default function TourRequestsCard({ requests }) {
         const message = (cut >= 0 ? raw.slice(0, cut) : raw).trim();
         const estimate = cut >= 0 ? raw.slice(cut).replace(/^Tour cost estimate:\s*/i, '').trim() : '';
         const facts = [
-          ['mail', 'Email', a.dt_email && <a href={'mailto:' + a.dt_email} style={{ color: 'inherit', textDecoration: 'none', wordBreak: 'break-all' }}>{a.dt_email}</a>],
+          ['mail', 'Email', a.dt_email && <a href={'mailto:' + a.dt_email} style={{ color: 'inherit', textDecoration: 'none', whiteSpace: 'nowrap' }}>{a.dt_email}</a>],
           ['phone', 'Phone', a.dt_phone && <a href={'tel:' + String(a.dt_phone).replace(/[^0-9+]/g, '')} style={{ color: 'inherit', textDecoration: 'none' }}>{a.dt_phone}</a>],
           ['calendar', 'Preferred date(s)', a.dt_dates],
           ['users', 'Participants', a.dt_count],
@@ -326,9 +326,9 @@ export default function TourRequestsCard({ requests }) {
               <Flourish right={<div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#6b5f4d', whiteSpace: 'nowrap' }}><Ic n="calendar" size={15} />{fmtWhen(r.created_at)}</div>}>{name}</Flourish>
 
               {facts.length > 0 && (
-                <div style={{ display: 'flex', flexWrap: 'wrap', marginTop: 12, border: `1px solid ${LINE}`, borderRadius: 10 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.8fr) minmax(0, 1fr)', marginTop: 12, border: `1px solid ${LINE}`, borderRadius: 10 }}>
                   {facts.map(([icon, label, value], i) => (
-                    <div key={label} style={{ flex: '1 1 45%', display: 'flex', alignItems: 'center', gap: 9, padding: '8px 11px', borderLeft: i % 2 ? `1px solid ${LINE}` : 'none', borderTop: i > 1 ? `1px solid ${LINE}` : 'none', minWidth: 0 }}>
+                    <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '8px 11px', borderLeft: i % 2 ? `1px solid ${LINE}` : 'none', borderTop: i > 1 ? `1px solid ${LINE}` : 'none', minWidth: 0 }}>
                       <span style={{ width: 30, height: 30, borderRadius: 8, background: '#f5ede0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Ic n={icon} size={16} /></span>
                       <div style={{ minWidth: 0 }}>
                         <div style={{ ...cap, color: '#8a7a5f', fontSize: 9.5 }}>{label}</div>
