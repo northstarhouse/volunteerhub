@@ -380,9 +380,9 @@ export default function TourRequestsCard({ requests }) {
 
               <div style={{ marginTop: 12, paddingTop: 10, borderTop: `1px solid ${LINE}`, display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-end' }}>
                 {!estimate && statusEl}
-                <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ flex: '1 1 auto' }}>
                   <div style={{ ...cap, marginBottom: 6 }}>Actions</div>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'nowrap', alignItems: 'center', whiteSpace: 'nowrap' }}>
                     {a.dt_email && <button type="button" onClick={() => openCompose(r, 'send')} style={btnPrimary}><Ic n="mail" size={16} color="#fff" /> Send Email</button>}
                     <AddToCalendar request={r} onScheduled={eventId => {
                       setItems(prev => prev.map(x => (x.id === r.id ? { ...x, calendar_event_id: eventId || x.calendar_event_id } : x)));
