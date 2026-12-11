@@ -49,7 +49,7 @@ const cap = { fontSize: 10, fontWeight: 700, letterSpacing: 1, textTransform: 'u
 function Flourish({ children, right }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-      <div style={{ fontFamily: SERIF, fontSize: 21, fontWeight: 700, color: BROWN, lineHeight: 1.1 }}>{children}</div>
+      <div style={{ fontFamily: SERIF, fontSize: 21, fontWeight: 700, color: BROWN, lineHeight: 1.1, whiteSpace: 'nowrap' }}>{children}</div>
       <div style={{ flex: 1, height: 1, background: `linear-gradient(90deg, ${TAN}, transparent)`, minWidth: 14 }} />
       <span style={{ color: GOLD, fontSize: 15 }}>✦</span>
       <div style={{ flex: 1, height: 1, background: `linear-gradient(270deg, ${TAN}, transparent)`, minWidth: 14 }} />
@@ -118,7 +118,7 @@ function AddToCalendar({ request, onScheduled }) {
 
 // Email history with the person who made this request (newest first, tan = from North Star House, green = from them),
 // the compose box (opened by Send Email / Suggest New Date), and the internal note.
-function EmailHistoryCard({ request, composeReq, note }) {
+function EmailHistoryCard({ request, composeReq, note, onClose }) {
   const a = request.answers || {};
   const email = String(a.dt_email || '').trim();
   const first = String(a.dt_first || '').trim();
@@ -162,8 +162,10 @@ function EmailHistoryCard({ request, composeReq, note }) {
   return (
     <div style={{ marginTop: 10, padding: '14px 16px', background: '#fff', border: `1px solid ${LINE}`, borderRadius: 14, boxShadow: '0 1px 4px rgba(60,40,10,0.07)' }}>
       <Flourish right={
-        editingNotesId === r.id ? null :
-        <button type="button" onClick={() => startEditingNotes(r.id)} style={btnOutline}><Ic n="plus" size={15} /> {r.internal_notes ? 'Edit Note' : 'Add Note'}</button>
+        <span style={{ display: 'inline-flex', gap: 6, flexShrink: 0 }}>
+          {editingNotesId !== r.id && <button type="button" onClick={() => startEditingNotes(r.id)} style={{ ...btnOutline, padding: '5px 9px' }}><Ic n="plus" size={14} /> {r.internal_notes ? 'Note' : 'Add Note'}</button>}
+          <button type="button" onClick={onClose} title="Hide" style={{ ...btnOutline, padding: '5px 9px' }}>✕</button>
+        </span>
       }>Email History</Flourish>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', margin: '12px 0', fontSize: 12.5, color: '#6b5f4d' }}>
         <span>{swatch(TAN)}From North Star House</span><span>{swatch(GREEN)}From the client</span>
@@ -242,6 +244,7 @@ export default function TourRequestsCard({ requests }) {
   const [savingNotesId, setSavingNotesId] = useState(null);
   const [editingNotesId, setEditingNotesId] = useState(null);
   const [composeReqs, setComposeReqs] = useState({});
+  const [histOpen, setHistOpen] = useState({});
 
   useEffect(() => {
     setItems(requests);
@@ -292,6 +295,7 @@ export default function TourRequestsCard({ requests }) {
       ? `Hi ${first},\n\nThank you for your interest in a private tour of North Star House. Unfortunately we are not able to host a tour on ${a.dt_dates || 'the date you requested'}. Would another date work for your group? Please send us a few dates that suit you and we will do our best to make one work.\n\nThank you,\nNorth Star House Docents`
       : `Hi ${first},\n\n\n\nThank you,\nNorth Star House Docents`;
     setComposeReqs(prev => ({ ...prev, [r.id]: { subject, body, n: ((prev[r.id] || {}).n || 0) + 1 } }));
+    setHistOpen(prev => ({ ...prev, [r.id]: true }));
   }
 
   return (
@@ -370,8 +374,9 @@ export default function TourRequestsCard({ requests }) {
                     {TOUR_STATUS_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
                   </select>
                   {savingId === r.id && <span style={{ fontSize: 11, color: 'var(--muted)', marginLeft: 8 }}>Saving…</span>}
+                  <button type="button" onClick={() => handleArchive(r.id)} disabled={archivingId === r.id} title="Move to Past Tours" style={{ display: 'block', marginTop: 6, background: 'none', border: 'none', padding: 0, fontSize: 11.5, color: '#8a7a5f', textDecoration: 'underline', cursor: 'pointer', fontFamily: 'inherit' }}>{archivingId === r.id ? 'Archiving…' : 'Archive'}</button>
                 </div>
-                <div style={{ flex: 1, minWidth: 260 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ ...cap, marginBottom: 6 }}>Actions</div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                     {a.dt_email && <button type="button" onClick={() => openCompose(r, 'newdate')} style={btnPrimary}><Ic n="calendar" size={16} color="#fff" /> Suggest New Date</button>}
@@ -380,13 +385,12 @@ export default function TourRequestsCard({ requests }) {
                       if (!r.tour_status) handleStatusChange(r.id, 'Scheduled Tour');
                     }} />
                     {a.dt_email && <button type="button" onClick={() => openCompose(r, 'send')} style={btnOutline}><Ic n="mail" size={16} /> Send Email</button>}
-                    <button type="button" onClick={() => handleArchive(r.id)} disabled={archivingId === r.id} title="Move to Past Tours" style={{ ...btnOutline, background: '#f3efe8', color: '#6b5f4d', borderColor: '#d9cfbe' }}><Ic n="archive" size={16} color="#6b5f4d" /> {archivingId === r.id ? 'Archiving…' : 'Archive'}</button>
                   </div>
                 </div>
               </div>
             </div>
 
-            <EmailHistoryCard request={r} composeReq={composeReqs[r.id]} note={{ r, editingNotesId, notesDraft, setNotesDraft, savingNotesId, startEditingNotes, cancelEditingNotes, handleSaveNotes }} />
+            {histOpen[r.id] && <EmailHistoryCard onClose={() => setHistOpen(prev => ({ ...prev, [r.id]: false }))} request={r} composeReq={composeReqs[r.id]} note={{ r, editingNotesId, notesDraft, setNotesDraft, savingNotesId, startEditingNotes, cancelEditingNotes, handleSaveNotes }} />}
           </div>
         );
       })}
