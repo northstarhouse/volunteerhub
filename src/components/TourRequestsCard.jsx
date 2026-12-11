@@ -46,10 +46,10 @@ const btnOutline = { display: 'inline-flex', alignItems: 'center', gap: 7, backg
 const btnPrimary = { ...btnOutline, background: `linear-gradient(180deg, ${GOLD}, ${BROWN})`, color: '#fff', border: `1px solid ${BROWN}`, boxShadow: '0 1px 2px rgba(60,40,10,0.25)' };
 const cap = { fontSize: 10, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: GOLD };
 
-function Flourish({ children, right, size = 17 }) {
+function Flourish({ children, right, size = 15 }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-      <div style={{ fontFamily: SERIF, fontSize: size, fontWeight: 700, color: BROWN, lineHeight: 1.1, whiteSpace: 'nowrap' }}>{children}</div>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', rowGap: 4, minWidth: 0 }}>
+      <div style={{ fontFamily: SERIF, fontSize: size, fontWeight: 700, color: BROWN, lineHeight: 1.1, whiteSpace: 'nowrap', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>{children}</div>
       <div style={{ flex: 1, height: 1, background: `linear-gradient(90deg, ${TAN}, transparent)`, minWidth: 14 }} />
       <span style={{ color: GOLD, fontSize: 15 }}>✦</span>
       <div style={{ flex: 1, height: 1, background: `linear-gradient(270deg, ${TAN}, transparent)`, minWidth: 14 }} />
@@ -323,7 +323,7 @@ export default function TourRequestsCard({ requests }) {
         return (
           <div key={r.id} style={{ marginBottom: 22 }}>
             <div style={{ padding: '14px 16px', background: '#fff', border: `1px solid ${LINE}`, borderRadius: histOpen[r.id] ? '14px 14px 0 0' : 14, boxShadow: '0 1px 4px rgba(60,40,10,0.07)' }}>
-              <Flourish right={<div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#6b5f4d', whiteSpace: 'nowrap' }}><Ic n="calendar" size={17} />{fmtWhen(r.created_at)}</div>}>{name}</Flourish>
+              <Flourish right={<div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#6b5f4d', whiteSpace: 'nowrap' }}><Ic n="calendar" size={15} />{fmtWhen(r.created_at)}</div>}>{name}</Flourish>
 
               {facts.length > 0 && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', marginTop: 12, border: `1px solid ${LINE}`, borderRadius: 10 }}>
@@ -375,12 +375,16 @@ export default function TourRequestsCard({ requests }) {
                     {TOUR_STATUS_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
                   </select>
                   {savingId === r.id && <span style={{ fontSize: 11, color: 'var(--muted)', marginLeft: 8 }}>Saving…</span>}
-                  <button type="button" onClick={() => handleArchive(r.id)} disabled={archivingId === r.id} title="Move to Past Tours" style={{ display: 'block', marginTop: 6, background: 'none', border: 'none', padding: 0, fontSize: 11.5, color: '#8a7a5f', textDecoration: 'underline', cursor: 'pointer', fontFamily: 'inherit' }}>{archivingId === r.id ? 'Archiving…' : 'Archive'}</button>
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ ...cap, marginBottom: 6 }}>Actions</div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                    {a.dt_email && <button type="button" onClick={() => openCompose(r, 'send')} style={btnPrimary}><Ic n="mail" size={16} color="#fff" /> Send new email</button>}
+                    {a.dt_email && <button type="button" onClick={() => openCompose(r, 'send')} style={btnPrimary}><Ic n="mail" size={16} color="#fff" /> Send Email</button>}
+                    <AddToCalendar request={r} onScheduled={eventId => {
+                      setItems(prev => prev.map(x => (x.id === r.id ? { ...x, calendar_event_id: eventId || x.calendar_event_id } : x)));
+                      if (!r.tour_status) handleStatusChange(r.id, 'Scheduled Tour');
+                    }} />
+                    <button type="button" onClick={() => handleArchive(r.id)} disabled={archivingId === r.id} title="Move to Past Tours" style={btnOutline}><Ic n="archive" size={16} /> {archivingId === r.id ? 'Archiving…' : 'Archive'}</button>
                   </div>
                 </div>
               </div>
