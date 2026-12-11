@@ -133,8 +133,14 @@ function EmailHistoryCard({ request, composeReq, note, onClose }) {
   const [msg, setMsg] = useState(null);
 
   useEffect(() => {
-    if (!email) return;
-    docentMail({ action: 'list' }).then(l => setThread(l.success ? l.messages.filter(m => m.person_email === email.toLowerCase()).sort((x, y) => new Date(y.created_at) - new Date(x.created_at)) : []));
+    if (!email) return undefined;
+    let alive = true;
+    const load = () => docentMail({ action: 'list' }).then(l => { if (alive) setThread(l.success ? l.messages.filter(m => m.person_email === email.toLowerCase()).sort((x, y) => new Date(y.created_at) - new Date(x.created_at)) : []); });
+    // Show what is saved, then pull in new replies from the Docents mailbox, and keep checking while this is open.
+    const check = () => docentMail({ action: 'sync' }).then(l => { if (l && l.success && l.imported) return load(); return null; }).catch(() => null);
+    load().then(check);
+    const t = setInterval(check, 60000);
+    return () => { alive = false; clearInterval(t); };
   }, [email]);
   useEffect(() => {
     if (!composeReq) return;
