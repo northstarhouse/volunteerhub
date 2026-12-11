@@ -43,6 +43,8 @@ function Ic({ n, size = 18, color = GOLD, sw = 1.7 }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>{ICONS[n]}</svg>;
 }
 const btnOutline = { display: 'inline-flex', alignItems: 'center', gap: 7, background: '#fff', color: BROWN, border: `1px solid ${TAN}`, borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' };
+// Buttons in the Actions row share the width evenly.
+const FILL = { flex: '1 1 0', minWidth: 0, justifyContent: 'center', whiteSpace: 'nowrap' };
 const btnPrimary = { ...btnOutline, background: `linear-gradient(180deg, ${GOLD}, ${BROWN})`, color: '#fff', border: `1px solid ${BROWN}`, boxShadow: '0 1px 2px rgba(60,40,10,0.25)' };
 const cap = { fontSize: 10, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: GOLD };
 
@@ -97,13 +99,13 @@ function AddToCalendar({ request, onScheduled }) {
 
   if (result?.ok || request.calendar_event_id) {
     return (
-      <span style={{ ...btnOutline, cursor: 'default', color: '#2e7d32', borderColor: '#b9d9bb', background: '#f3faf3' }}>
+      <span style={{ ...btnOutline, ...FILL, cursor: 'default', color: '#2e7d32', borderColor: '#b9d9bb', background: '#f3faf3' }}>
         <Ic n="calendar" size={16} color="#2e7d32" /> Added to Calendar{result?.htmlLink && <a href={result.htmlLink} target="_blank" rel="noreferrer" style={{ color: '#2e7d32', fontWeight: 500 }}>view</a>}
       </span>
     );
   }
   if (!open) {
-    return <button type="button" onClick={() => setOpen(true)} style={btnOutline}><Ic n="calendar" size={16} /> Add to Calendar</button>;
+    return <button type="button" onClick={() => setOpen(true)} style={{ ...btnOutline, ...FILL }}><Ic n="calendar" size={16} /> Add to Calendar</button>;
   }
   return (
     <span style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
@@ -402,15 +404,15 @@ export default function TourRequestsCard({ requests }) {
 
               <div style={{ marginTop: 12, paddingTop: 10, borderTop: `1px solid ${LINE}`, display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-end' }}>
                 {!estimate && statusEl}
-                <div style={{ flex: '1 1 auto' }}>
+                <div style={{ flex: '1 1 260px', minWidth: 0 }}>
                   <div style={{ ...cap, marginBottom: 6 }}>Actions</div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'nowrap', alignItems: 'center', whiteSpace: 'nowrap' }}>
-                    {a.dt_email && <button type="button" onClick={() => openCompose(r, 'send')} style={btnPrimary}><Ic n="mail" size={16} color="#fff" /> Send Email</button>}
+                    {a.dt_email && <button type="button" onClick={() => openCompose(r, 'send')} style={{ ...btnPrimary, ...FILL }}><Ic n="mail" size={16} color="#fff" /> Send Email</button>}
                     <AddToCalendar request={r} onScheduled={eventId => {
                       setItems(prev => prev.map(x => (x.id === r.id ? { ...x, calendar_event_id: eventId || x.calendar_event_id } : x)));
                       if (!r.tour_status) handleStatusChange(r.id, 'Scheduled Tour');
                     }} />
-                    <button type="button" onClick={() => handleArchive(r.id)} disabled={archivingId === r.id} title="Move to Past Tours" style={btnOutline}><Ic n="archive" size={16} /> {archivingId === r.id ? 'Archiving…' : 'Archive'}</button>
+                    <button type="button" onClick={() => handleArchive(r.id)} disabled={archivingId === r.id} title="Move to Past Tours" style={{ ...btnOutline, ...FILL }}><Ic n="archive" size={16} /> {archivingId === r.id ? 'Archiving…' : 'Archive'}</button>
                   </div>
                 </div>
               </div>
