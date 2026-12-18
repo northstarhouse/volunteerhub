@@ -6,7 +6,9 @@ import { supabase } from '../supabase.js';
 // Marketing tasks are added automatically by generate_marketing_tasks() (supabase-marketing-autotasks.sql):
 // event countdowns, the monthly posting items (synced with the Portal's Monthly Posting Schedule) and
 // quarterly area posts with each area's current goals. Hand-typed items still work as before.
-const SOURCES = { event: 'Event', monthly: 'Monthly', quarterly: 'Quarterly' };
+const SOURCES = { event: 'Event', monthly: 'Monthly', quarterly: 'Quarterly', weekly: 'Repeating' };
+const DAYS = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [7, 'Sun']];
+const dayList = ds => (ds || []).slice().sort((a, b) => a - b).map(d => (DAYS.find(x => x[0] === d) || [0, '?'])[1]).join(' · ');
 // "30 days before" for an event step: the gap between the step's own date and the event date.
 function timeframe(it) {
   const ev = it.details && it.details.event_date, due = it.generated_due;
@@ -33,6 +35,33 @@ export default function MediaChecklistCard() {
   const [filter, setFilter] = useState('all');
   const [openId, setOpenId] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [reps, setReps] = useState(null);   // repeating rules
+  const [repsOpen, setRepsOpen] = useState(false);
+  const [repText, setRepText] = useState('');
+  const [repDays, setRepDays] = useState([2, 4]);
+  async function loadReps() {
+    const { data } = await supabase.from('media_checklist_repeats').select('*').order('created_at', { ascending: true });
+    setReps(data || []);
+  }
+  useEffect(() => { loadReps(); }, []);
+  async function addRepeat(e) {
+    e.preventDefault();
+    const t = repText.trim();
+    if (!t || !repDays.length) return;
+    setErr('');
+    const { error } = await supabase.from('media_checklist_repeats').insert({ text: t, weekdays: [...repDays].sort((a, b) => a - b) });
+    if (error) { setErr('Could not add that repeating item.'); return; }
+    setRepText(''); setRepDays([2, 4]);
+    await supabase.rpc('generate_weekly_checklist_items');
+    await loadReps(); await load();
+  }
+  async function removeRepeat(r) {
+    setErr('');
+    const { error } = await supabase.from('media_checklist_repeats').delete().eq('id', r.id);
+    if (error) { setErr('Could not remove that.'); return; }
+    await supabase.rpc('generate_weekly_checklist_items');
+    await loadReps(); await load();
+  }
   const fmt = (d) => d ? new Date(d.length === 10 ? d + 'T12:00:00' : d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
   const fmtShort = (d) => d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
   const todayYmd = new Date().toLocaleDateString('en-CA');
@@ -40,6 +69,7 @@ export default function MediaChecklistCard() {
   const laterStart = ymdPlus(todayYmd, 30);
 
   async function load() {
+    await supabase.rpc('generate_weekly_checklist_items'); // today's repeating items; quietly skipped if it fails
     const { data, error } = await supabase.from('media_checklist').select('*').order('created_at', { ascending: true });
     if (error) { setErr('Could not load your checklist.'); setItems([]); return; }
     setItems((data || []).filter(i => !i.archived_at));
@@ -50,6 +80,7 @@ export default function MediaChecklistCard() {
     setRefreshing(true); setErr('');
     const { error } = await supabase.rpc('generate_marketing_tasks');
     if (error) setErr('Could not refresh the marketing tasks.');
+    await supabase.rpc('generate_weekly_checklist_items');
     await load();
     setRefreshing(false);
   }
@@ -154,7 +185,7 @@ export default function MediaChecklistCard() {
     );
   }
 
-  const chips = [['all', 'All'], ['event', 'Event'], ['monthly', 'Monthly'], ['quarterly', 'Quarterly'], ['mine', 'Mine']];
+  const chips = [['all', 'All'], ['event', 'Event'], ['monthly', 'Monthly'], ['quarterly', 'Quarterly'], ['weekly', 'Repeating'], ['mine', 'Mine']];
 
   return (
     <div className="card" style={{ marginBottom: 14 }}>
@@ -175,6 +206,29 @@ export default function MediaChecklistCard() {
         <input className="input" type="date" value={due} onChange={e => setDue(e.target.value)} title="Due date (optional)" style={{ flex: '0 0 auto', width: 'auto' }} />
         <button type="submit" className="btn-gold" style={{ flexShrink: 0 }}>Add</button>
       </form>
+      <div style={{ marginBottom: 12 }}>
+        <button type="button" onClick={() => setRepsOpen(o => !o)} style={{ background: 'none', border: 'none', color: 'var(--gold)', cursor: 'pointer', fontSize: 12, padding: 0 }}>{repsOpen ? 'Hide' : 'Repeating items'}{reps && reps.length ? ' (' + reps.length + ')' : ''}{!repsOpen && ' — items that come back every Tuesday, Thursday, or any days you pick'}</button>
+        {repsOpen && (
+          <div style={{ marginTop: 8, border: '0.5px solid var(--border-light)', borderRadius: 8, padding: '10px 12px' }}>
+            {reps && reps.length === 0 && <div style={{ fontSize: 12.5, color: 'var(--muted)', fontStyle: 'italic', marginBottom: 8 }}>No repeating items yet.</div>}
+            {(reps || []).map(r => (
+              <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 0', borderBottom: '0.5px solid var(--border-light)' }}>
+                <span style={{ flex: 1, fontSize: 13 }}>{r.text}</span>
+                <span style={{ fontSize: 10.5, fontWeight: 500, letterSpacing: 0.3, textTransform: 'uppercase', color: 'var(--gold)', border: '0.5px solid var(--border)', background: '#fff', borderRadius: 4, padding: '1px 6px', whiteSpace: 'nowrap' }}>{dayList(r.weekdays)}</span>
+                <button type="button" onClick={() => removeRepeat(r)} title="Stop repeating" style={{ background: 'none', border: 'none', color: '#bbb', cursor: 'pointer', fontSize: 16, lineHeight: 1, padding: '0 2px' }}>×</button>
+              </div>
+            ))}
+            <form onSubmit={addRepeat} style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+              <input className="input" value={repText} onChange={e => setRepText(e.target.value)} placeholder="Repeating item…" style={{ flex: '1 1 180px' }} />
+              <span style={{ display: 'inline-flex', gap: 4 }}>
+                {DAYS.map(([n, l]) => { const on = repDays.includes(n); return <button key={n} type="button" onClick={() => setRepDays(on ? repDays.filter(x => x !== n) : [...repDays, n])} style={{ fontSize: 11.5, fontWeight: 500, padding: '3px 8px', borderRadius: 8, cursor: 'pointer', border: '0.5px solid ' + (on ? '#886c44' : 'var(--border)'), background: on ? '#886c44' : '#fff', color: on ? '#fff' : 'var(--gold)' }}>{l}</button>; })}
+              </span>
+              <button type="submit" className="btn-gold" disabled={!repText.trim() || !repDays.length} style={{ flexShrink: 0, opacity: !repText.trim() || !repDays.length ? 0.5 : 1 }}>Add repeat</button>
+            </form>
+            <div style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 6 }}>A fresh copy shows up on your list each of those mornings. If one isn't ticked off by the next day it drops off, so the list never piles up.</div>
+          </div>
+        )}
+      </div>
       {err && <div style={{ color: '#c0392b', fontSize: 12, marginBottom: 8 }}>{err}</div>}
       {items === null && <div style={{ fontSize: 13, color: 'var(--muted)' }}>Loading…</div>}
       {items !== null && open.length === 0 && <div style={{ fontSize: 13, color: 'var(--muted)', fontStyle: 'italic' }}>Nothing on your list. Nice.</div>}
