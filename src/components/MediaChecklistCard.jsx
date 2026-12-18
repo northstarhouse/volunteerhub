@@ -6,7 +6,7 @@ import { supabase } from '../supabase.js';
 // Marketing tasks are added automatically by generate_marketing_tasks() (supabase-marketing-autotasks.sql):
 // event countdowns, the monthly posting items (synced with the Portal's Monthly Posting Schedule) and
 // quarterly area posts with each area's current goals. Hand-typed items still work as before.
-const SOURCES = { event: 'Event', monthly: 'Monthly', quarterly: 'Quarterly', weekly: 'Repeating' };
+const SOURCES = { event: 'Event', monthly: 'Monthly', quarterly: 'Quarterly', weekly: 'Repeating', thanks: 'Thank-you' };
 const DAYS = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [7, 'Sun']];
 const dayList = ds => (ds || []).slice().sort((a, b) => a - b).map(d => (DAYS.find(x => x[0] === d) || [0, '?'])[1]).join(' · ');
 // "30 days before" for an event step: the gap between the step's own date and the event date.
@@ -185,7 +185,7 @@ export default function MediaChecklistCard() {
     );
   }
 
-  const chips = [['all', 'All'], ['event', 'Event'], ['monthly', 'Monthly'], ['quarterly', 'Quarterly'], ['weekly', 'Repeating'], ['mine', 'Mine']];
+  const chips = [['all', 'All'], ['thanks', 'Thank-yous'], ['weekly', 'Repeating'], ['mine', 'Mine']];
 
   return (
     <div className="card" style={{ marginBottom: 14 }}>
