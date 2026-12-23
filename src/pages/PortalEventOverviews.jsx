@@ -7,32 +7,55 @@ const gold = '#886c44';
 
 function StatCard({ label, value, sub }) {
   return (
-    <div style={{ background: "#fff", border: "0.5px solid #e0d8cc", borderRadius: 10, padding: "14px 18px", minHeight: 90, display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: 1, minWidth: 120 }}>
-      <div style={{ fontSize: 12, color: "#888", marginBottom: 4 }}>{label}</div>
-      <div style={{ fontSize: 22, fontWeight: 500, color: "#2a2a2a" }}>{value}</div>
-      <div style={{ fontSize: 12, color: "#777", marginTop: 2, minHeight: 16 }}>{sub || ''}</div>
+    <div style={{ background: "#fff", border: "0.5px solid #e0d8cc", borderRadius: 10, padding: "9px 14px", display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: 1, minWidth: 120 }}>
+      <div style={{ fontSize: 12, color: "#888", marginBottom: 2 }}>{label}</div>
+      <div style={{ fontSize: 20, fontWeight: 500, lineHeight: 1.2, color: "#2a2a2a" }}>{value}</div>
+      {sub ? <div style={{ fontSize: 12, color: "#777", marginTop: 1 }}>{sub}</div> : null}
     </div>
   );
 }
 
-// Standard marketing steps. "days" = days before the event (the due date is worked out from the event date); "when" = a fixed timing instead.
-// Each step's key matches the step in the Volunteer Hub's My Checklist (marketing_event_steps), so checking one place checks the other.
-var MKT_STEP_KEYS = ['post-2', 'newsletter', 'reel', 'nextdoor', 'post-3', 'yubanet', 'stories-14', 'promo-email', 'post-4', 'stories-7', 'nextdoor-final', 'stories-3', 'ticket-final'];
-var STANDARD_MARKETING_STEPS = [
-  { label: 'Social media post #2 \u2014 Event highlights', days: 30 },
-  { label: 'Include in monthly newsletter', when: 'Next scheduled newsletter' },
-  { label: 'Publish promotional reel', days: 21 },
-  { label: 'Share on Nextdoor', days: 21 },
-  { label: 'Social media post #3 \u2014 Featured experience', days: 14 },
-  { label: 'Submit to YubaNet', days: 14 },
-  { label: 'Instagram & Facebook stories', days: 14 },
-  { label: 'Dedicated promotional email', days: 10 },
-  { label: 'Social media post #4 \u2014 Event reminder', days: 7 },
-  { label: 'Instagram & Facebook stories', days: 7 },
-  { label: 'Final Nextdoor reminder', days: 3 },
-  { label: 'Instagram & Facebook stories', days: 3 },
-  { label: 'Final ticket availability reminder', days: 1 }
-].map(function(st, i) { return Object.assign({ done: false, key: MKT_STEP_KEYS[i] }, st); });
+function PortalToolsMenu({ items, label, iconOnly }) {
+  var [open, setOpen] = React.useState(false);
+  var ref = React.useRef(null);
+  React.useEffect(function() {
+    if (!open) return;
+    function onDown(e) { if (ref.current && !ref.current.contains(e.target)) setOpen(false); }
+    function onKey(e) { if (e.key === 'Escape') setOpen(false); }
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return function() { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+  return (
+    <div ref={ref} style={{ position: 'relative' }}>
+      <button type="button" onClick={function() { setOpen(!open); }} aria-haspopup="menu" aria-expanded={open}
+        title={iconOnly ? (label || 'Tools') : undefined} aria-label={iconOnly ? (label || 'Tools') : undefined}
+        style={{ padding: iconOnly ? '5px 7px' : '5px 10px', background: open ? '#faf8f4' : 'none', border: '0.5px solid #e0d8cc', color: '#666', borderRadius: 6, fontSize: 11, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+        {iconOnly ? (
+          <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        ) : (
+          <>{label || 'Tools'} <span style={{ fontSize: 9, opacity: 0.7 }}>{open ? '▲' : '▼'}</span></>
+        )}
+      </button>
+      {open && (
+        <div role="menu" style={{ position: 'absolute', right: 0, top: 'calc(100% + 4px)', zIndex: 50, minWidth: 190, background: '#fff', border: '0.5px solid #e0d8cc', borderRadius: 8, boxShadow: '0 6px 20px rgba(0,0,0,0.12)', padding: 4 }}>
+          {items.filter(Boolean).map(function(it) {
+            return (
+              <button key={it.label} type="button" role="menuitem" disabled={it.disabled} title={it.title}
+                onClick={function() { setOpen(false); it.onClick(); }}
+                onMouseEnter={function(e) { e.currentTarget.style.background = '#faf8f4'; }}
+                onMouseLeave={function(e) { e.currentTarget.style.background = 'none'; }}
+                style={{ display: 'block', width: '100%', textAlign: 'left', padding: '8px 10px', background: 'none', border: 'none', borderRadius: 6, fontSize: 12, color: it.disabled ? '#bbb' : '#2a2a2a', cursor: it.disabled ? 'default' : 'pointer' }}>
+                {it.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 var DEFAULT_EVENT_CHECKLIST = ['Flyer designed', 'Posted on social media', 'Newsletter mention', 'Tickets / RSVP page live', 'Reminder sent'].map(function(l) { return { label: l, done: false }; }).concat(STANDARD_MARKETING_STEPS);
 // A step's due date ("YYYY-MM-DD") from the event date and its days-before; '' when either is missing.
 function mktDueDate(eventDate, days) {
@@ -65,6 +88,7 @@ export default function PortalEventOverviews({ navigate, request, initialTab }) 
   var [editFeedbackForm, setEditFeedbackForm] = useState(null);
   var [savingFeedbackEdit, setSavingFeedbackEdit] = useState(false);
   var [expandedEventGroups, setExpandedEventGroups] = useState({});
+  var [expandedFeedback, setExpandedFeedback] = useState({});
   var [showBulkFeedback, setShowBulkFeedback] = useState(false);
   var [bulkPasteText, setBulkPasteText] = useState('');
   var [bulkParsed, setBulkParsed] = useState(null);
@@ -94,6 +118,51 @@ export default function PortalEventOverviews({ navigate, request, initialTab }) 
   var [venueByDate, setVenueByDate] = useState({});
   // The waitlist for sold-out events (website "Join the waitlist"), shown under each event's Guest List.
   var [waitlist, setWaitlist] = useState([]);
+  // Email composer for an event's waitlist (blind-copied, edited before sending, nothing goes out until Send).
+  var [wlMail, setWlMail] = useState(null);
+  // Inline edit of a quiz/trivia night order's team name and captain (Guest List).
+  var [teamEdit, setTeamEdit] = useState(null);
+  function saveTeamEdit() {
+    var te = teamEdit; if (!te || te.busy) return;
+    setTeamEdit(Object.assign({}, te, { busy: true, err: '' }));
+    fetch(SUPABASE_URL + '/functions/v1/update-order-team', {
+      method: 'POST',
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: te.id, team_name: te.team, captain: te.captain })
+    }).then(function(r) { return r.json().catch(function() { return {}; }).then(function(j) { if (!r.ok || !j.ok) throw new Error(j.error || 'Could not save'); return j; }); })
+      .then(function(j) {
+        setTicketOrders(function(prev) { return (prev || []).map(function(o) { return o.id === te.id ? Object.assign({}, o, { answers: j.answers }) : o; }); });
+        setTeamEdit(null);
+      })
+      .catch(function(e) { setTeamEdit(Object.assign({}, te, { busy: false, err: String((e && e.message) || e) })); });
+  }
+  function openWaitlistMail(eventName, people) {
+    var emails = Array.from(new Set(people.map(function(w) { return String(w.email || '').trim().toLowerCase(); }).filter(function(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); })));
+    setWlMail({ event: eventName, emails: emails, subject: eventName + ' at North Star House | Waitlist Update', text: 'Hello,\n\nThank you for joining the waitlist for ' + eventName + ' at North Star House.\n\n[Write your update here]\n\nWarmly,\n\nNorth Star House', busy: false, err: '', done: 0 });
+  }
+  function sendWaitlistMail() {
+    var v = wlMail;
+    if (!v || v.busy) return;
+    if (/\[[^\]]*\]/.test(v.text) || /\[[^\]]*\]/.test(v.subject)) { setWlMail(Object.assign({}, v, { err: 'Replace the [bracketed] text with your message first.' })); return; }
+    if (!v.subject.trim() || !v.text.trim()) { setWlMail(Object.assign({}, v, { err: 'Add a subject and a message.' })); return; }
+    if (!window.confirm('Send this to ' + v.emails.length + (v.emails.length === 1 ? ' person' : ' people') + ' on the ' + v.event + ' waitlist?')) return;
+    setWlMail(Object.assign({}, v, { busy: true, err: '' }));
+    var batches = []; for (var i = 0; i < v.emails.length; i += 40) batches.push(v.emails.slice(i, i + 40));
+    var sent = 0;
+    batches.reduce(function(chain, batch) {
+      return chain.then(function() {
+        return fetch(SUPABASE_URL + '/functions/v1/send-email', {
+          method: 'POST',
+          headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ to: ['info@northstarhouse.org'], bcc: batch, subject: v.subject, body: v.text, sender: 'North Star House', replyTo: 'info@northstarhouse.org' })
+        }).then(function(res) { if (!res.ok) throw new Error('send failed'); sent += batch.length; });
+      });
+    }, Promise.resolve()).then(function() {
+      setWlMail(function(cur) { return Object.assign({}, cur, { busy: false, done: sent, err: '' }); });
+    }).catch(function() {
+      setWlMail(function(cur) { return Object.assign({}, cur, { busy: false, err: 'Sent to ' + sent + ' of ' + v.emails.length + '. Something failed, so check before trying again.' }); });
+    });
+  }
   useEffect(function() {
     fetch(SUPABASE_URL + '/rest/v1/event_waitlist?status=eq.waiting&select=id,created_at,event_title,event_slug,name,email,phone,guests&order=created_at.asc', { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } })
       .then(function(r) { return r.ok ? r.json() : []; })
@@ -113,6 +182,8 @@ export default function PortalEventOverviews({ navigate, request, initialTab }) 
   var [uploadingFlyerFor, setUploadingFlyerFor] = useState(null);
   var [newChecklistItem, setNewChecklistItem] = useState('');
   var [ticketOrders, setTicketOrders] = useState(null);
+  // Sign-ups from each RSVP event's own RSVP form (vol_event_responses), keyed by form id. These are not website ticket orders.
+  var [formRsvps, setFormRsvps] = useState({});
   // Events Committee list (Volunteer Hub planning page): hidden, cancelled and committee-only events. Overviews mirrors it.
   var [committeeRows, setCommitteeRows] = useState(null);
   var [siteEvents, setSiteEvents] = useState([]);
@@ -138,12 +209,22 @@ export default function PortalEventOverviews({ navigate, request, initialTab }) 
     // Real website ticket sales -- may not exist yet on installs that haven't
     // run the ticketing migration, so a failure here just means "no ticket
     // data to show" rather than a broken page (same handling as WebsitePaymentsView).
-    fetch(SUPABASE_URL + '/rest/v1/ticket_orders?status=eq.completed&select=id,created_at,buyer_name,buyer_email,buyer_phone,answers,event_title,event_slug,event_date,kind,quantity,amount,paypal_fee,net_amount&limit=5000', {
+    fetch(SUPABASE_URL + '/rest/v1/ticket_orders?status=eq.completed&select=id,created_at,buyer_name,buyer_email,buyer_phone,answers,event_title,event_slug,event_date,kind,quantity,amount,paypal_fee,net_amount,tickets&limit=5000', {
       headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
     }).then(function(r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(rows) {
       setTicketOrders(Array.isArray(rows) ? rows : []);
     }).catch(function() { setTicketOrders([]); });
   }, []);
+
+  useEffect(function() {
+    var ids = (overviewCards || []).map(function(c) { return c.rsvp_event_id; }).filter(Boolean);
+    if (!ids.length) return;
+    fetch(SUPABASE_URL + '/rest/v1/vol_event_responses?select=id,event_id,name,response,created_at&event_id=in.(' + ids.join(',') + ')&limit=5000', { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } })
+      .then(function(r) { return r.json(); }).then(function(rows) {
+        var by = {}; (Array.isArray(rows) ? rows : []).forEach(function(x) { (by[x.event_id] = by[x.event_id] || []).push(x); });
+        setFormRsvps(by);
+      }).catch(function() {});
+  }, [overviewCards]);
 
   useEffect(function() {
     var hdrs = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
@@ -417,6 +498,12 @@ export default function PortalEventOverviews({ navigate, request, initialTab }) 
       b.image_url = c.image_url || null;
       b.checklist = Array.isArray(c.checklist) ? c.checklist : [];
       b.rsvpOnly = !!c.rsvp_only;
+      // RSVP-form sign-ups count as RSVPs and join the guest list (a decline counts as no guests, so it is left off).
+      (formRsvps[c.rsvp_event_id] || []).forEach(function(x) {
+        var n = rsvpHeads(x); if (!n) return;
+        b.rsvpQty += n;
+        (b.guestOrders = b.guestOrders || []).push({ id: 'rsvpform-' + x.id, buyer_name: x.name, kind: 'rsvp', quantity: n, amount: 0, event_date: c.event_date || null, created_at: x.created_at });
+      });
       b.marketingNA = !!c.marketing_na;
       b.maxGuests = Number(c.max_guests) > 0 ? Number(c.max_guests) : null; // set on the event's Event Overview; shown as the "13/50 tickets" tag
     });
@@ -439,7 +526,7 @@ export default function PortalEventOverviews({ navigate, request, initialTab }) 
       b.soldOut = !!(se && se.sold_out);
     });
     return Object.keys(byKey).map(function(k) { return byKey[k]; });
-  }, [groups, overviewCards, ticketOrders, committeeRows, siteEvents]);
+  }, [groups, overviewCards, ticketOrders, committeeRows, siteEvents, formRsvps]);
 
   var todayForBuckets = new Date(); todayForBuckets.setHours(0, 0, 0, 0);
   var upcomingCards = eventCards.filter(function(c) { return c.date && new Date(c.date + 'T00:00:00') >= todayForBuckets; })
@@ -709,9 +796,13 @@ export default function PortalEventOverviews({ navigate, request, initialTab }) 
             {tab === 'overview' ? 'Click an event for ticket sales, its marketing checklist, and expenses'
               : tab === 'pnl' ? 'Earnings & expenses by event, pulled from the Events operational area'
               : tab === 'feedback' ? 'Guest and volunteer feedback by event'
+              : tab === 'mktmaster' ? 'Every marketing step still to do, across all upcoming events'
               : 'Plans built in Planning, saved for reuse'}
           </div>
         </div>
+        <PortalToolsMenu label="Tools" items={[
+          { label: 'Marketing Master Checklist', title: 'Every marketing step still to do, grouped by step, across all upcoming events', onClick: function() { setTab('mktmaster'); } }
+        ]} />
         {tab === 'pnl' && (
           <button onClick={function() { setShowAddEarning(function(s) { return !s; }); setShowAddExpense(false); }} style={{ fontSize: 12, background: showAddEarning ? '#f5f0ea' : gold, color: showAddEarning ? '#666' : '#fff', border: 'none', borderRadius: 8, padding: '7px 14px', cursor: 'pointer', fontWeight: 500 }}>{showAddEarning ? 'Cancel' : '+ Log Earning'}</button>
         )}
@@ -1054,24 +1145,26 @@ export default function PortalEventOverviews({ navigate, request, initialTab }) 
                   </div>
                 );
               }
+              var fbOpen = !!expandedFeedback[f.id];
+              var fbDate = f.date ? new Date(f.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
               return (
-                <div key={f.id} style={{ padding: '12px 16px', borderBottom: fi < g.items.length - 1 ? '0.5px solid #f5f0e8' : 'none' }}>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: 13, fontWeight: 600, color: '#2a2a2a' }}>{f.name || 'Anonymous'}{f.role ? ' - ' + f.role : ''}</span>
-                        {f.source && <span style={{ fontSize: 11, color: '#aaa' }}>{f.source}</span>}
-                        {f.date && <span style={{ fontSize: 11, color: '#ccc' }}>{new Date(f.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>}
-                      </div>
-                      <div style={{ fontSize: 13, color: '#555', lineHeight: 1.5, whiteSpace: 'pre-wrap', marginTop: 6 }}>{f.feedback}</div>
-                    </div>
+                <div key={f.id} style={{ margin: '8px 12px', border: '0.5px solid #e0d8cc', borderRadius: 10, background: fbOpen ? '#fff' : '#fcfaf6', overflow: 'hidden' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 10px 0 0' }}>
+                    <button onClick={function() { setExpandedFeedback(function(prev) { var n = Object.assign({}, prev); n[f.id] = !n[f.id]; return n; }); }}
+                      style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', padding: '11px 14px', fontFamily: 'inherit' }}>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: '#2a2a2a' }}>{f.name || 'Anonymous'}{f.role ? ' - ' + f.role : ''}</span>
+                      {f.source && <span style={{ fontSize: 11, color: '#aaa' }}>{f.source}</span>}
+                      {fbDate && <span style={{ fontSize: 11, color: '#bbb' }}>{fbDate}</span>}
+                      <span style={{ marginLeft: 'auto', fontSize: 12, color: '#ccc' }}>{fbOpen ? '▲' : '▼'}</span>
+                    </button>
                     <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
                       <button onClick={function() { startEditFeedback(f); }} title="Edit" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ccc', padding: '2px', display: 'flex', alignItems: 'center' }}>
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                       </button>
-                      <button onClick={function() { deleteFeedback(f.id); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ddd', fontSize: 14, padding: '0 2px' }}>×</button>
+                      <button onClick={function() { deleteFeedback(f.id); }} title="Delete" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ddd', fontSize: 14, padding: '0 2px' }}>×</button>
                     </div>
                   </div>
+                  {fbOpen && <div style={{ fontSize: 13, color: '#555', lineHeight: 1.5, whiteSpace: 'pre-wrap', padding: '0 16px 14px', borderTop: '0.5px solid #f0ece6', paddingTop: 12 }}>{f.feedback}</div>}
                 </div>
               );
                     })}
@@ -1084,6 +1177,63 @@ export default function PortalEventOverviews({ navigate, request, initialTab }) 
           );
         })()
       )}
+
+      {tab === 'mktmaster' && (function() {
+        var nowKey = (function() { var n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); })();
+        var soonKey = mktDueDate(nowKey, -3);
+        var groups = {}, order = [], totalOpen = 0, evCount = 0;
+        upcomingCards.forEach(function(c) {
+          if (c.marketingNA || c.status === 'Cancelled' || c.status === 'cancelled') return;
+          var list = Array.isArray(c.checklist) ? c.checklist : [];
+          var any = false;
+          list.forEach(function(item, idx) {
+            if (item.done) return;
+            var key = (item.label || '') + '|' + (item.days == null ? '' : item.days) + '|' + (item.when || '');
+            if (!groups[key]) { groups[key] = { key: key, label: item.label, days: item.days, when: item.when || '', rows: [] }; order.push(key); }
+            groups[key].rows.push({ c: c, idx: idx, due: item.days != null ? mktDueDate(c.date, item.days) : '' });
+            totalOpen++; any = true;
+          });
+          if (any) evCount++;
+        });
+        var list = order.map(function(k) { return groups[k]; }).sort(function(a, b) {
+          var ad = a.rows.map(function(r) { return r.due; }).filter(Boolean).sort()[0] || '9999';
+          var bd = b.rows.map(function(r) { return r.due; }).filter(Boolean).sort()[0] || '9999';
+          return ad.localeCompare(bd) || String(a.label).localeCompare(String(b.label));
+        });
+        var fmtD = function(k) { return k ? new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''; };
+        return (
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
+              <div style={{ fontFamily: 'Cardo, serif', fontSize: 20, fontWeight: 700, color: gold }}>Marketing Master Checklist</div>
+              <div style={{ fontSize: 12, color: '#888' }}>{totalOpen} step{totalOpen === 1 ? '' : 's'} open across {evCount} upcoming event{evCount === 1 ? '' : 's'}</div>
+            </div>
+            {list.length === 0 && <div style={{ fontSize: 13, color: '#aaa', fontStyle: 'italic', padding: '20px 0' }}>Nothing open. Every upcoming event's marketing steps are done.</div>}
+            {list.map(function(g) {
+              return (
+                <div key={g.key} style={{ background: '#fff', border: '0.5px solid #e0d8cc', borderRadius: 12, marginBottom: 14, overflow: 'hidden' }}>
+                  <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, padding: '11px 16px', background: '#faf5ee', borderBottom: '0.5px solid #ece3d4' }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: '#2a2a2a' }}>{g.label}</div>
+                    <div style={{ fontSize: 11, color: '#999', whiteSpace: 'nowrap' }}>{g.days != null ? g.days + ' day' + (g.days === 1 ? '' : 's') + ' before' : g.when} · {g.rows.length} open</div>
+                  </div>
+                  {g.rows.sort(function(a, b) { return String(a.c.date).localeCompare(String(b.c.date)); }).map(function(r, i) {
+                    var late = r.due && r.due < nowKey, soon = r.due && !late && r.due <= soonKey;
+                    return (
+                      <div key={r.c.name} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 16px', borderTop: i ? '0.5px solid #f3eee5' : 'none' }}>
+                        <input type="checkbox" checked={false} onChange={function() { toggleChecklistItem(r.c.name, r.idx); }} title="Mark done" style={{ width: 16, height: 16, accentColor: gold, cursor: 'pointer', flexShrink: 0 }} />
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div onClick={function() { setSelectedEvent(r.c.name); setTab('overview'); }} style={{ fontSize: 13, color: '#2a2a2a', cursor: 'pointer', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.c.name}</div>
+                          <div style={{ fontSize: 11, color: '#999' }}>{r.c.date ? new Date(r.c.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'No date set'}</div>
+                        </div>
+                        {r.due && <span style={{ fontSize: 11, whiteSpace: 'nowrap', fontWeight: late || soon ? 700 : 500, color: late ? '#b3261e' : soon ? '#b45309' : '#888' }}>{late ? 'Late \u00b7 ' : 'Due '}{fmtD(r.due)}</span>}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        );
+      })()}
 
       {tab === 'overview' && (
         selectedEventCard ? (function() {
@@ -1252,12 +1402,22 @@ export default function PortalEventOverviews({ navigate, request, initialTab }) 
                 var multiDate = Object.keys(c.ticketByDate || {}).length > 1;
                 var total = orders.reduce(function(sum, o) { return sum + (Number(o.quantity) || 0); }, 0);
                 var typeOf = function(o) { return o.kind === 'rsvp' ? 'RSVP' : (Number(o.amount) > 0 ? 'Ticket' : 'Free'); };
+                // Kids are counted from the ticket type name (e.g. "Kids", "Child", "Youth", "Under 12").
+                var isKidTier = function(name) { return /\b(kids?|child(ren)?|youth|junior|toddler|infant|under\s*\d+|ages?\s*\d+)\b/i.test(String(name || '')); };
+                var kidsOf = function(o) { return (Array.isArray(o.tickets) ? o.tickets : []).reduce(function(sum, t) { return sum + (isKidTier(t && t.tier) ? (Number(t.qty) || 0) : 0); }, 0); };
+                var kidsTotal = orders.reduce(function(sum, o) { return sum + kidsOf(o); }, 0);
+                var waiting = (waitlist || []).filter(function(w) { return keyOfName(w.event_title) === keyOfName(c.name); });
+                var waitingSpots = waiting.reduce(function(sum, w) { return sum + (Number(w.guests) || 0); }, 0);
                 function downloadCsv() {
                   var q = function(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
-                  var lines = [['Name', 'Guests', 'Type', 'Date', 'Email', 'Phone', 'Team name', 'Captain'].map(q).join(',')].concat(orders.map(function(o) {
-                    var a = o.answers || {};
-                    return [o.buyer_name, o.quantity, typeOf(o), o.event_date, o.buyer_email, o.buyer_phone, a.team_name, a.captain].map(q).join(',');
+                  var lines = [['Name', 'Guests', 'Adults', 'Kids', 'Type', 'Date', 'Email', 'Phone', 'Team name', 'Captain'].map(q).join(',')].concat(orders.map(function(o) {
+                    var a = o.answers || {}; var k = kidsOf(o);
+                    return [o.buyer_name, o.quantity, Math.max((Number(o.quantity) || 0) - k, 0), k, typeOf(o), o.event_date, o.buyer_email, o.buyer_phone, a.team_name, a.captain].map(q).join(',');
                   }));
+                  if (waiting.length) {
+                    lines.push('', q('Waitlist'), ['Name', 'Spots wanted', 'Joined', 'Email', 'Phone'].map(q).join(','));
+                    waiting.forEach(function(w) { lines.push([w.name, w.guests, String(w.created_at || '').slice(0, 10), w.email, w.phone].map(q).join(',')); });
+                  }
                   var blob = new Blob([lines.join('\r\n')], { type: 'text/csv' });
                   var url = URL.createObjectURL(blob); var a2 = document.createElement('a');
                   a2.href = url; a2.download = 'guest-list-' + String(c.name || 'event').replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.csv'; a2.click(); URL.revokeObjectURL(url);
@@ -1266,34 +1426,93 @@ export default function PortalEventOverviews({ navigate, request, initialTab }) 
                   <div style={{ background: '#fff', border: '0.5px solid #e0d8cc', borderRadius: 12, padding: '16px 18px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 10, flexWrap: 'wrap' }}>
                       <div style={{ fontSize: 13, fontWeight: 600, color: '#2a2a2a' }}>Guest List{orders.length > 0 && <span style={{ fontWeight: 400, color: '#999', marginLeft: 8 }}>{total} {total === 1 ? 'guest' : 'guests'} · {orders.length} {orders.length === 1 ? 'order' : 'orders'}</span>}</div>
-                      {orders.length > 0 && <button onClick={downloadCsv} style={{ background: '#fff', border: '0.5px solid #e0d8cc', borderRadius: 8, padding: '3px 12px', fontSize: 11, fontWeight: 500, color: gold, cursor: 'pointer' }}>Download CSV</button>}
+                      {(orders.length > 0 || waiting.length > 0) && <button onClick={downloadCsv} style={{ background: '#fff', border: '0.5px solid #e0d8cc', borderRadius: 8, padding: '3px 12px', fontSize: 11, fontWeight: 500, color: gold, cursor: 'pointer' }}>Download CSV</button>}
                     </div>
+                    {(orders.length > 0 || waiting.length > 0) && (
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(90px, 1fr))', gap: 8, marginBottom: 12 }}>
+                        {[
+                          { label: 'Guests', value: total },
+                          { label: 'Adults', value: Math.max(total - kidsTotal, 0) },
+                          { label: 'Kids', value: kidsTotal },
+                          { label: 'Waitlist', value: waiting.length, sub: waiting.length ? waitingSpots + (waitingSpots === 1 ? ' spot' : ' spots') + ' wanted' : null, warn: waiting.length > 0 }
+                        ].map(function(t) {
+                          return (
+                            <div key={t.label} style={{ background: '#faf8f4', border: '0.5px solid #ece4d6', borderRadius: 10, padding: '8px 12px' }}>
+                              <div style={{ fontSize: 10, color: '#999', textTransform: 'uppercase', letterSpacing: 0.4 }}>{t.label}</div>
+                              <div style={{ fontSize: 20, fontWeight: 600, color: t.warn ? '#b36b00' : '#2a2a2a', lineHeight: 1.2 }}>{t.value}</div>
+                              {t.sub && <div style={{ fontSize: 10, color: '#999' }}>{t.sub}</div>}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                     {orders.length === 0 ? <div style={{ fontSize: 12, color: '#aaa' }}>No tickets or RSVPs yet.</div> : orders.map(function(o, i) {
                       var a = o.answers && typeof o.answers === 'object' ? o.answers : null;
                       var team = a && (a.team_name || a.captain) ? [a.team_name && ('Team: ' + a.team_name), a.captain && ('Captain: ' + a.captain)].filter(Boolean).join(' · ') : '';
                       var teamMissing = a && (!a.team_name || !a.captain);
+                      var isTeamOrder = /\b(trivia|quiz) night\b/i.test(String(c.name || ''));
+                      var editingTeam = !!(teamEdit && teamEdit.id === o.id);
                       return (
                         <div key={o.id || i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, padding: '7px 0', borderBottom: '0.5px solid #f5f1eb' }}>
                           <div style={{ minWidth: 0 }}>
                             <div style={{ fontSize: 13, color: '#2a2a2a', fontWeight: 600 }}>{o.buyer_name || '(no name)'}</div>
                             <div style={{ fontSize: 11, color: '#999', marginTop: 1, wordBreak: 'break-word' }}>{[o.buyer_email, o.buyer_phone].filter(Boolean).join(' · ')}</div>
                             {team && <div style={{ fontSize: 11, color: gold, marginTop: 1 }}>{team}</div>}
-                            {teamMissing && <div style={{ fontSize: 11, color: '#b36b00', marginTop: 1 }}>{a.team_name || a.captain ? 'Still needs ' + (a.team_name ? 'a captain' : 'a team name') : 'Team name and captain still needed'}</div>}
+                            {teamMissing && !isTeamOrder && <div style={{ fontSize: 11, color: '#b36b00', marginTop: 1 }}>{a.team_name || a.captain ? 'Still needs ' + (a.team_name ? 'a captain' : 'a team name') : 'Team name and captain still needed'}</div>}
+                            {isTeamOrder && !editingTeam && (
+                              <div style={{ fontSize: 11, marginTop: 1, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                {!(a && a.team_name) && !(a && a.captain) && <span style={{ color: '#b36b00' }}>Team name and captain still needed</span>}
+                                {!!(a && (a.team_name || a.captain)) && teamMissing && <span style={{ color: '#b36b00' }}>Still needs {a.team_name ? 'a captain' : 'a team name'}</span>}
+                                <button onClick={function() { setTeamEdit({ id: o.id, team: (a && a.team_name) || '', captain: (a && a.captain) || '', busy: false, err: '' }); }} style={{ background: 'none', border: 'none', padding: 0, fontSize: 11, color: gold, textDecoration: 'underline', cursor: 'pointer', fontFamily: 'inherit' }}>{team ? 'Edit team' : 'Add team'}</button>
+                              </div>
+                            )}
+                            {editingTeam && (
+                              <div style={{ marginTop: 6, display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 320 }}>
+                                <input value={teamEdit.team} placeholder="Team name" maxLength={100} onChange={function(e) { var val = e.target.value; setTeamEdit(function(cur) { return Object.assign({}, cur, { team: val }); }); }} style={{ padding: '6px 9px', border: '1px solid #e0d8cc', borderRadius: 8, fontSize: 12, fontFamily: 'inherit' }} />
+                                <input value={teamEdit.captain} placeholder="Team captain" maxLength={100} onChange={function(e) { var val = e.target.value; setTeamEdit(function(cur) { return Object.assign({}, cur, { captain: val }); }); }} style={{ padding: '6px 9px', border: '1px solid #e0d8cc', borderRadius: 8, fontSize: 12, fontFamily: 'inherit' }} />
+                                {teamEdit.err && <div style={{ fontSize: 11, color: '#b3261e' }}>{teamEdit.err}</div>}
+                                <div style={{ display: 'flex', gap: 6 }}>
+                                  <button onClick={saveTeamEdit} disabled={teamEdit.busy} style={{ fontSize: 12, padding: '4px 14px', borderRadius: 8, border: 'none', background: 'linear-gradient(135deg,#bf9f5a,#886c44)', color: '#fff', cursor: teamEdit.busy ? 'default' : 'pointer', fontFamily: 'inherit', opacity: teamEdit.busy ? 0.6 : 1 }}>{teamEdit.busy ? 'Saving…' : 'Save'}</button>
+                                  <button onClick={function() { setTeamEdit(null); }} disabled={teamEdit.busy} style={{ fontSize: 12, padding: '4px 12px', borderRadius: 8, border: '1px solid #e0d8cc', background: '#fff', color: '#555', cursor: 'pointer', fontFamily: 'inherit' }}>Cancel</button>
+                                </div>
+                              </div>
+                            )}
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0, fontSize: 12 }}>
                             {multiDate && o.event_date && <span style={{ color: '#999' }}>{o.event_date}</span>}
                             <span style={{ fontSize: 10, border: '0.5px solid #e0d8cc', borderRadius: 8, padding: '1px 8px', color: gold, textTransform: 'uppercase', letterSpacing: 0.3 }}>{typeOf(o)}</span>
+                            {kidsOf(o) > 0 && <span style={{ fontSize: 11, color: '#999' }}>{kidsOf(o)} {kidsOf(o) === 1 ? 'kid' : 'kids'}</span>}
                             <span style={{ fontWeight: 600, color: '#2a2a2a', minWidth: 28, textAlign: 'right' }}>× {o.quantity}</span>
                           </div>
                         </div>
                       );
                     })}
                     {(function() {
-                      var waiting = (waitlist || []).filter(function(w) { return keyOfName(w.event_title) === keyOfName(c.name); });
                       if (!waiting.length) return null;
                       return (
                         <div style={{ marginTop: 14 }}>
-                          <div style={{ fontSize: 12, fontWeight: 600, color: '#b36b00', marginBottom: 4 }}>Waitlist <span style={{ fontWeight: 400, color: '#999' }}>· {waiting.reduce(function(sum, w) { return sum + (Number(w.guests) || 0); }, 0)} wanted · {waiting.length} {waiting.length === 1 ? 'person' : 'people'}</span></div>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 4 }}>
+                            <div style={{ fontSize: 12, fontWeight: 600, color: '#b36b00' }}>Waitlist <span style={{ fontWeight: 400, color: '#999' }}>· {waitingSpots} wanted · {waiting.length} {waiting.length === 1 ? 'person' : 'people'}</span></div>
+                            <button onClick={function() { wlMail && wlMail.event === c.name ? setWlMail(null) : openWaitlistMail(c.name, waiting); }} style={{ fontSize: 12, padding: '4px 12px', borderRadius: 8, border: '1px solid #bf9f5a', background: '#fff', color: '#7a5f2a', cursor: 'pointer', fontFamily: 'inherit' }}>{wlMail && wlMail.event === c.name ? 'Close' : 'Email waitlist'}</button>
+                          </div>
+                          {wlMail && wlMail.event === c.name && (
+                            <div style={{ border: '1px solid #e8e1d4', borderRadius: 12, padding: 14, margin: '6px 0 12px', background: '#fff' }}>
+                              {wlMail.done > 0 ? (
+                                <div style={{ fontSize: 13, color: '#2e6b3a' }}>Sent to {wlMail.done} {wlMail.done === 1 ? 'person' : 'people'}. Everyone was blind-copied, and the office got a copy.</div>
+                              ) : (
+                                <div>
+                                  <div style={{ fontSize: 12, color: '#777', marginBottom: 8 }}>To: {wlMail.emails.length} {wlMail.emails.length === 1 ? 'person' : 'people'} on the waitlist (blind-copied, so no one sees anyone else)</div>
+                                  <input value={wlMail.subject} onChange={function(e) { var val = e.target.value; setWlMail(function(cur) { return Object.assign({}, cur, { subject: val }); }); }} style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', border: '1px solid #e0d8cc', borderRadius: 8, fontSize: 13, fontFamily: 'inherit', marginBottom: 8 }} />
+                                  <textarea value={wlMail.text} onChange={function(e) { var val = e.target.value; setWlMail(function(cur) { return Object.assign({}, cur, { text: val }); }); }} rows={11} style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', border: '1px solid #e0d8cc', borderRadius: 8, fontSize: 13, fontFamily: 'inherit', lineHeight: 1.5, resize: 'vertical' }} />
+                                  {wlMail.err && <div style={{ fontSize: 12, color: '#b3261e', marginTop: 6 }}>{wlMail.err}</div>}
+                                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 10 }}>
+                                    <button onClick={function() { setWlMail(null); }} style={{ fontSize: 13, padding: '6px 14px', borderRadius: 8, border: '1px solid #e0d8cc', background: '#fff', color: '#555', cursor: 'pointer', fontFamily: 'inherit' }}>Cancel</button>
+                                    <button onClick={sendWaitlistMail} disabled={wlMail.busy || !wlMail.emails.length} style={{ fontSize: 13, padding: '6px 16px', borderRadius: 8, border: 'none', background: 'linear-gradient(135deg,#bf9f5a,#886c44)', color: '#fff', cursor: wlMail.busy ? 'default' : 'pointer', fontFamily: 'inherit', opacity: wlMail.busy ? 0.6 : 1 }}>{wlMail.busy ? 'Sending…' : 'Send to ' + wlMail.emails.length}</button>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )}
                           {waiting.map(function(w) {
                             return (
                               <div key={w.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '6px 0', borderBottom: '0.5px solid #f5f1eb' }}>
@@ -1343,11 +1562,12 @@ export default function PortalEventOverviews({ navigate, request, initialTab }) 
               </div>
             )}
 
+            <div style={{ borderTop: '1px solid ' + gold, opacity: 0.35, margin: '10px 0 22px' }} />
             <div style={{ fontSize: 11, fontWeight: 700, color: '#888', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 10 }}>Past Events</div>
             {pastCards.length === 0 ? (
               <div style={{ color: '#ccc', fontSize: 13, textAlign: 'center', padding: '24px 0' }}>No past events yet.</div>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 14 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 14, opacity: 0.62, filter: 'grayscale(0.5)' }}>
                 {pastCards.map(renderEventCard)}
               </div>
             )}
@@ -1394,3 +1614,6 @@ export default function PortalEventOverviews({ navigate, request, initialTab }) 
     </div>
   );
 }
+
+// Photos re-cropped closer so everyone looks the same size in the little circles (Drive file id -> our own copy).
+var PHOTO_CROPS = { '1xF0_rsFVszfyG94fov3RvQ4plvI9Caxc': 'assets/avatars/derek-cheeseman.jpg', '13eZ6lJbcNZRPObh29OR4a91mBPsCso3v': 'assets/avatars/kaelen-jennings.jpg' };

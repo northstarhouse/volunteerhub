@@ -12,6 +12,8 @@ function section(from, to) {
   return portal.slice(start, end).trim();
 }
 let component = section('var DEFAULT_EVENT_CHECKLIST =', '\nfunction driveImg(');
+// The small Tools menu on the Event Overviews header (Marketing Master Checklist lives under it).
+const toolsMenu = section('function PortalToolsMenu(', '\n// Tour times as two fields').replace('var [open, setOpen] = useState(false);', 'var [open, setOpen] = React.useState(false);');
 // Adapt only the host app's authentication, navigation, and absent cache.
 component = component.replace('function EventsView({ navigate, initialTab }) {', 'export default function PortalEventOverviews({ navigate, request, initialTab }) {\n  const fetch = request;');
 component = component.replace(/^[ \t]*clearCache\('[^']+'\);\n/gm, '');
@@ -25,6 +27,8 @@ import RsvpPanel from './RsvpPanel.jsx';
 const gold = '#886c44';
 
 ${section('function StatCard(', '\nfunction ProgressBar(')}
+
+${toolsMenu}
 
 ${component}
 `;
