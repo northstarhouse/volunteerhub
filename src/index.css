@@ -117,6 +117,12 @@ input, textarea, select, button {
 .sheet-readonly input::placeholder, .sheet-readonly textarea::placeholder { color: transparent; -webkit-text-fill-color: transparent; }
 .sheet-readonly .edit-only { display: none !important; }
 
+/* Read-only look with no Edit button: the boxes and fields still work when you click them. */
+.sheet-clickable input[type=checkbox] { accent-color: #c4c4c4 !important; cursor: pointer; }
+.sheet-clickable label { cursor: pointer; }
+.sheet-clickable textarea { cursor: text; }
+.sheet-clickable textarea:hover, .sheet-clickable textarea:focus { background: #fff !important; border-color: var(--border) !important; padding-left: 8px !important; }
+
 /* Ready sheets: the question is a small gold caption, the answer is larger and dark, one block per question. */
 .sheet-readonly label, .sheet-readonly .label { font-size: 11px !important; font-weight: 600 !important; letter-spacing: 0.8px; text-transform: uppercase; color: var(--muted) !important; gap: 3px !important; margin-bottom: 6px !important; }
 .sheet-readonly input:not([type=checkbox]):not([type=radio]), .sheet-readonly textarea, .sheet-readonly select { font-size: 15px !important; font-weight: 500; line-height: 1.5; padding-top: 2px !important; padding-bottom: 2px !important; -webkit-text-fill-color: #2a2a2a; color: #2a2a2a; field-sizing: content; height: auto; }
