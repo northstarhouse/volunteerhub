@@ -44,7 +44,8 @@ function Ic({ n, size = 18, color = GOLD, sw = 1.7 }) {
 }
 const btnOutline = { display: 'inline-flex', alignItems: 'center', gap: 7, background: '#fff', color: BROWN, border: `1px solid ${TAN}`, borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' };
 // Buttons in the Actions row share the width evenly.
-const FILL = { flex: '1 1 0', minWidth: 0, justifyContent: 'center', whiteSpace: 'nowrap' };
+// Each action button keeps the width of its own label; the row wraps to a second line when the card is narrow instead of squeezing them together.
+const FILL = { flex: '1 1 auto', minWidth: 'max-content', justifyContent: 'center', whiteSpace: 'nowrap' };
 const btnPrimary = { ...btnOutline, background: `linear-gradient(180deg, ${GOLD}, ${BROWN})`, color: '#fff', border: `1px solid ${BROWN}`, boxShadow: '0 1px 2px rgba(60,40,10,0.25)' };
 const cap = { fontSize: 10, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: GOLD };
 
@@ -410,7 +411,7 @@ export default function TourRequestsCard({ requests }) {
                 {!estimate && statusEl}
                 <div style={{ flex: '1 1 260px', minWidth: 0 }}>
                   <div style={{ ...cap, marginBottom: 6 }}>Actions</div>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'nowrap', alignItems: 'center', whiteSpace: 'nowrap' }}>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                     {a.dt_email && <button type="button" onClick={() => openCompose(r, 'send')} style={{ ...btnPrimary, ...FILL }}><Ic n="mail" size={16} color="#fff" /> Send Email</button>}
                     <AddToCalendar request={r} onScheduled={(eventId, tourDay) => {
                       setItems(prev => prev.map(x => (x.id === r.id ? { ...x, calendar_event_id: eventId || x.calendar_event_id, tour_date: tourDay || x.tour_date } : x)));
