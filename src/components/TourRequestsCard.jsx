@@ -416,6 +416,7 @@ export default function TourRequestsCard({ requests }) {
                       setItems(prev => prev.map(x => (x.id === r.id ? { ...x, calendar_event_id: eventId || x.calendar_event_id, tour_date: tourDay || x.tour_date } : x)));
                       if (!r.tour_status) handleStatusChange(r.id, 'Scheduled Tour');
                     }} />
+                    <button type="button" onClick={() => setHistOpen(prev => ({ ...prev, [r.id]: !prev[r.id] }))} style={{ ...btnOutline, ...FILL }}><Ic n="chat" size={16} /> {histOpen[r.id] ? 'Hide History' : 'Email History'}</button>
                     <button type="button" onClick={() => handleArchive(r.id)} disabled={archivingId === r.id} title="Move to Past Tours" style={{ ...btnOutline, ...FILL }}><Ic n="archive" size={16} /> {archivingId === r.id ? 'Archiving…' : 'Archive'}</button>
                   </div>
                 </div>
