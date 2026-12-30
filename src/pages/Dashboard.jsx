@@ -8,6 +8,7 @@ import {
   fetchRecentTourRequests, fetchUpcomingEventCards, updateCommitteeEvent,
   SOLD_OUT_RIBBON_WRAP, SOLD_OUT_RIBBON_BAND,
 } from '../lib/db.js';
+import { occurrencesInRange } from '../lib/calendarOccurrences.js';
 import TourRequestsCard from '../components/TourRequestsCard.jsx';
 import PublicTourRsvpsCard from '../components/PublicTourRsvpsCard.jsx';
 import EventsVotingCard from '../components/EventsVotingCard.jsx';
@@ -36,50 +37,73 @@ function PageHeader({ name, team }) {
   );
 }
 
+// Same categories, colors and layout as "Happening This Week at North Star House" on the Portal home page.
 const EVENT_TYPE = (title) => {
   const tl = title.toLowerCase();
-  if (/docent/.test(tl))                             return { label: 'Docent Tour', color: '#2e7d32', bg: '#e8f5e9' };
-  if (/estate|walk.?thr|sierra|tour/.test(tl))        return { label: 'Estate Tour', color: '#c2185b', bg: '#fce4ec' };
-  if (/wedding/.test(tl))                             return { label: 'Wedding',     color: '#b71c1c', bg: '#ffebee' };
-  if (/committee/.test(tl))                           return { label: 'Committee',   color: '#e65100', bg: '#fff3e0' };
-  if (/meeting/.test(tl))                             return { label: 'Meeting',     color: '#8a6200', bg: '#fff9c4' };
-  if (/creative|class/.test(tl))                      return { label: 'Creative',    color: '#00838f', bg: '#e0f7fa' };
-  if (/event|party|\(j\)|\(s\)/.test(tl))             return { label: 'Event',       color: '#1565c0', bg: '#e3f2fd' };
+  const isConstruction = /construction/.test(tl);
+  const isWeekly = /research group/.test(tl);
+  const isDocent = !isConstruction && !isWeekly && /docent/.test(tl);
+  const isEstate = !isDocent && !isConstruction && !isWeekly && /estate|walk.?thr|sierra|\(j\)|tour/.test(tl);
+  if (isWeekly) return { label: 'Weekly Program', color: '#5e35b1', bg: '#ede7f6' };
+  if (isConstruction) return { label: 'Construction', color: '#6d4c41', bg: '#efe6e0' };
+  if (isDocent) return { label: 'Docent Tour', color: '#2e7d32', bg: '#e8f5e9' };
+  if (isEstate) return { label: 'Estate Tour', color: '#c2185b', bg: '#fce4ec' };
+  if (/wedding/.test(tl)) return { label: 'Wedding', color: '#b71c1c', bg: '#ffebee' };
+  if (/committee/.test(tl)) return { label: 'Committee', color: '#e65100', bg: '#fff3e0' };
+  if (/meeting/.test(tl)) return { label: 'Meeting', color: '#f6c900', bg: '#fff9c4' };
+  if (/creative|class/.test(tl)) return { label: 'Creative', color: '#00838f', bg: '#e0f7fa' };
+  if (/event|party/.test(tl)) return { label: 'Event', color: '#1565c0', bg: '#e3f2fd' };
+  if (/goal/.test(tl)) return { label: 'Goals', color: '#f57c00', bg: '#fff8e1' };
   return { label: 'Other', color: GOLD, bg: '#f0ebe2' };
 };
 
+const DAY_FMT = { weekday: 'short', month: 'short', day: 'numeric' };
+
 function ThisWeekCard({ events }) {
-  const todayStr = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const todayStr = new Date().toLocaleDateString('en-US', DAY_FMT);
+  const fmt = d => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
   return (
     <div className="card" style={{ height: '100%', boxSizing: 'border-box' }}>
-      <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--gold)', textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 6 }}>
-        <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        This Week at North Star House
+      <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--gold)', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Happening This Week at North Star House
       </div>
       {events === null && <div style={{ fontSize: 13, color: 'var(--muted)' }}>Loading…</div>}
       {events !== null && events.length === 0 && (
-        <div style={{ fontSize: 13, color: 'var(--muted)', fontStyle: 'italic' }}>No upcoming events in the next 2 weeks.</div>
+        <div style={{ fontSize: 13, color: 'var(--muted)' }}>No upcoming events in the next 7 days.</div>
       )}
       {events !== null && events.map((ev, i) => {
-        const start = parseIcalDate(ev['DTSTART']);
+        const start = ev._occStart || parseIcalDate(ev['DTSTART']);
         const isAllDay = ev['DTSTART'] && ev['DTSTART'].replace(/[^0-9TZ]/g, '').length === 8;
-        const dayStr = start ? start.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '';
-        const isToday = dayStr === todayStr;
-        const end = ev['DTEND'] ? parseIcalDate(ev['DTEND']) : null;
-        const fmt = d => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        const dayStr = start ? start.toLocaleDateString('en-US', DAY_FMT) : '';
+        const isToday = !!start && dayStr === todayStr;
+        const prev = i > 0 ? events[i - 1] : null;
+        const prevStart = prev ? (prev._occStart || parseIcalDate(prev['DTSTART'])) : null;
+        const newDay = !!(prevStart && start && prevStart.toLocaleDateString('en-US', DAY_FMT) !== dayStr);
+        let end = ev._occEnd || (ev['DTEND'] ? parseIcalDate(ev['DTEND']) : null);
+        if (!end && ev['DURATION'] && start) {
+          const dur = ev['DURATION'];
+          let ms = 0;
+          const wk = dur.match(/(\d+)W/); if (wk) ms += parseInt(wk[1], 10) * 7 * 86400000;
+          const dy = dur.match(/(\d+)D/); if (dy) ms += parseInt(dy[1], 10) * 86400000;
+          const hr = dur.match(/(\d+)H/); if (hr) ms += parseInt(hr[1], 10) * 3600000;
+          const mn = dur.match(/(\d+)M/); if (mn) ms += parseInt(mn[1], 10) * 60000;
+          if (ms > 0) end = new Date(start.getTime() + ms);
+        }
         const timeStr = isAllDay ? 'All day' : (end && end > start) ? `${fmt(start)} – ${fmt(end)}` : fmt(start);
         const title = (ev['SUMMARY'] || 'Untitled').replace(/\\,/g, ',').replace(/\\n/g, ' ');
         const { label, color, bg } = EVENT_TYPE(title);
         return (
           <div key={i} style={{
-            display: 'flex', gap: 10, alignItems: 'flex-start',
-            marginBottom: i < events.length - 1 ? 10 : 0,
+            display: 'flex', gap: 12, alignItems: 'flex-start',
+            marginBottom: 10, marginTop: newDay ? 16 : 0,
             background: isToday ? '#fffbf0' : 'transparent',
             border: isToday ? '0.5px solid #e8d9b0' : 'none',
+            borderTop: newDay && !isToday ? '1.5px solid #d9cfba' : undefined,
             borderRadius: isToday ? 8 : 0,
-            padding: isToday ? '8px 10px' : '2px 0',
+            padding: isToday ? '8px 10px' : (newDay ? '12px 0 0' : '2px 0'),
           }}>
-            <div style={{ width: 6, height: 6, borderRadius: '50%', background: color, marginTop: 5, flexShrink: 0 }} />
+            <div style={{ minWidth: 6, height: 6, borderRadius: '50%', background: color, marginTop: 6, flexShrink: 0 }} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                 <span style={{ fontSize: 14, fontWeight: isToday ? 700 : 500, color: 'var(--text)' }}>{title}</span>
@@ -87,7 +111,7 @@ function ThisWeekCard({ events }) {
               </div>
               <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>{dayStr}{timeStr !== 'All day' ? ` · ${timeStr}` : ''}</div>
             </div>
-            <span style={{ fontSize: 12, background: bg, color, borderRadius: 20, fontWeight: 500, flexShrink: 0, padding: '2px 10px', whiteSpace: 'nowrap' }}>{label}</span>
+            <span style={{ fontSize: 12, background: bg, color, borderRadius: 20, fontWeight: 500, flexShrink: 0, width: 106, textAlign: 'center', display: 'inline-block', padding: '2px 0' }}>{label}</span>
           </div>
         );
       })}
@@ -546,15 +570,9 @@ export default function Dashboard() {
     }).catch(() => setHoursData({ total: 0, months: {} }));
 
     const now = new Date();
-    const windowEnd = new Date(now.getTime() + 14 * 86400000);
+    const windowEnd = new Date(now.getTime() + 7 * 86400000);
     fetchCalendarEvents()
-      .then(events => {
-        const filtered = events
-          .filter(ev => { const s = parseIcalDate(ev['DTSTART']); return s && s >= now && s <= windowEnd; })
-          .sort((a, b) => parseIcalDate(a['DTSTART']) - parseIcalDate(b['DTSTART']))
-          .slice(0, 12);
-        setCalEvents(filtered);
-      })
+      .then(events => setCalEvents(occurrencesInRange(events, now, windowEnd)))
       .catch(() => setCalEvents([]));
   }, []);
 
