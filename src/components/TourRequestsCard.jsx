@@ -174,7 +174,7 @@ function EmailHistoryCard({ request, composeReq, note, onClose }) {
       <Flourish size={13} right={
         <span style={{ display: 'inline-flex', gap: 6, flexShrink: 0 }}>
           {editingNotesId !== r.id && <button type="button" onClick={() => startEditingNotes(r.id)} style={{ ...btnOutline, padding: '5px 9px' }}><Ic n="plus" size={14} /> {r.internal_notes ? 'Note' : 'Add Note'}</button>}
-          <button type="button" onClick={onClose} title="Hide" style={{ ...btnOutline, padding: '5px 9px' }}>✕</button>
+          <button type="button" onClick={onClose} title="Hide" style={{ ...btnOutline, padding: '2px 7px', fontSize: 11, lineHeight: 1.2, minHeight: 0 }}>✕</button>
         </span>
       }>Email History</Flourish>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', margin: '12px 0', fontSize: 12.5, color: '#6b5f4d' }}>
