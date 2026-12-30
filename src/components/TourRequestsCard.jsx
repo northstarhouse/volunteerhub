@@ -86,7 +86,7 @@ function AddToCalendar({ request, onScheduled }) {
         setResult({ ok: true, htmlLink: res.htmlLink });
         setOpen(false);
         if (res.eventId) setTourRequestCalendarEventId(request.id, res.eventId, date).catch(() => {});
-        onScheduled?.(res.eventId);
+        onScheduled?.(res.eventId, date);
       } else {
         setResult({ ok: false, error: res.error || 'Failed to add to calendar.' });
       }
@@ -344,6 +344,9 @@ export default function TourRequestsCard({ requests }) {
           ['calendar', 'Preferred date(s)', a.dt_dates],
           ['users', 'Participants', a.dt_count],
         ].filter(x => x[2]);
+        const tourDateTxt = r.tour_date && !isNaN(new Date(String(r.tour_date).slice(0, 10) + 'T12:00:00'))
+          ? 'Tour: ' + new Date(String(r.tour_date).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+          : '';
         const statusEl = (
           <div>
             <div style={{ ...cap, marginBottom: 6 }}>Status</div>
@@ -361,6 +364,7 @@ export default function TourRequestsCard({ requests }) {
               {TOUR_STATUS_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
             </select>
             {savingId === r.id && <span style={{ fontSize: 11, color: 'var(--muted)', marginLeft: 8 }}>Saving…</span>}
+            {tourDateTxt && <div style={{ fontSize: 12, fontWeight: 600, color: '#2e7d32', marginTop: 6 }}>{tourDateTxt}</div>}
           </div>
         );
         return (
@@ -408,8 +412,8 @@ export default function TourRequestsCard({ requests }) {
                   <div style={{ ...cap, marginBottom: 6 }}>Actions</div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'nowrap', alignItems: 'center', whiteSpace: 'nowrap' }}>
                     {a.dt_email && <button type="button" onClick={() => openCompose(r, 'send')} style={{ ...btnPrimary, ...FILL }}><Ic n="mail" size={16} color="#fff" /> Send Email</button>}
-                    <AddToCalendar request={r} onScheduled={eventId => {
-                      setItems(prev => prev.map(x => (x.id === r.id ? { ...x, calendar_event_id: eventId || x.calendar_event_id } : x)));
+                    <AddToCalendar request={r} onScheduled={(eventId, tourDay) => {
+                      setItems(prev => prev.map(x => (x.id === r.id ? { ...x, calendar_event_id: eventId || x.calendar_event_id, tour_date: tourDay || x.tour_date } : x)));
                       if (!r.tour_status) handleStatusChange(r.id, 'Scheduled Tour');
                     }} />
                     <button type="button" onClick={() => handleArchive(r.id)} disabled={archivingId === r.id} title="Move to Past Tours" style={{ ...btnOutline, ...FILL }}><Ic n="archive" size={16} /> {archivingId === r.id ? 'Archiving…' : 'Archive'}</button>
