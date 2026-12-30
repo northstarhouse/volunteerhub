@@ -413,12 +413,12 @@ export default function TourRequestsCard({ requests }) {
                   <div style={{ ...cap, marginBottom: 6 }}>Actions</div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                     {a.dt_email && <button type="button" onClick={() => openCompose(r, 'send')} style={{ ...btnPrimary, ...FILL }}><Ic n="mail" size={16} color="#fff" /> Send Email</button>}
+                    <button type="button" onClick={() => setHistOpen(prev => ({ ...prev, [r.id]: !prev[r.id] }))} style={{ ...btnOutline, ...FILL }}><Ic n="chat" size={16} /> {histOpen[r.id] ? 'Hide History' : 'Email History'}</button>
                     <AddToCalendar request={r} onScheduled={(eventId, tourDay) => {
                       setItems(prev => prev.map(x => (x.id === r.id ? { ...x, calendar_event_id: eventId || x.calendar_event_id, tour_date: tourDay || x.tour_date } : x)));
                       if (!r.tour_status) handleStatusChange(r.id, 'Scheduled Tour');
                     }} />
-                    <button type="button" onClick={() => setHistOpen(prev => ({ ...prev, [r.id]: !prev[r.id] }))} style={{ ...btnOutline, ...FILL }}><Ic n="chat" size={16} /> {histOpen[r.id] ? 'Hide History' : 'Email History'}</button>
-                    <button type="button" onClick={() => handleArchive(r.id)} disabled={archivingId === r.id} title="Move to Past Tours" style={{ ...btnOutline, ...FILL }}><Ic n="archive" size={16} /> {archivingId === r.id ? 'Archiving…' : 'Archive'}</button>
+                    <button type="button" onClick={() => handleArchive(r.id)} disabled={archivingId === r.id} title="Move to Past Tours" style={{ background: 'none', border: 'none', padding: '4px 6px', marginLeft: 'auto', cursor: 'pointer', fontFamily: 'inherit', fontSize: 11.5, color: '#9a8f7c', textDecoration: 'underline' }}>{archivingId === r.id ? 'Archiving…' : 'Archive'}</button>
                   </div>
                 </div>
               </div>
