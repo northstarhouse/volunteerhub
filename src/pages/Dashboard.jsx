@@ -288,7 +288,17 @@ function OotCard({ notices, setView, volunteers }) {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const current  = notices.filter(n => new Date(n.start_date + 'T12:00:00') <= today && new Date(n.end_date + 'T12:00:00') >= today);
   const upcoming = notices.filter(n => new Date(n.start_date + 'T12:00:00') > today).slice(0, 4);
-  const all = [...current.map(n => ({ ...n, _active: true })), ...upcoming.map(n => ({ ...n, _active: false }))];
+  // Tie each notice to the volunteer's profile (by id, else by name with spacing ignored) so the
+  // same person always shows with their own name and picture, however the notice was entered.
+  const squash = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const volName = v => `${v['First Name'] || ''} ${v['Last Name'] || ''}`.replace(/\s+/g, ' ').trim();
+  const withVol = n => ({
+    ...n,
+    _vol: (n.volunteer_id && volunteers.find(v => v.id === n.volunteer_id))
+      || volunteers.find(v => squash(volName(v)) === squash(n.name))
+      || null,
+  });
+  const all = [...current.map(n => ({ ...withVol(n), _active: true })), ...upcoming.map(n => ({ ...withVol(n), _active: false }))];
 
   function fmtRange(n) {
     const s = new Date(n.start_date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -313,13 +323,9 @@ function OotCard({ notices, setView, volunteers }) {
           borderRadius: n._active ? 8 : 0,
           padding: n._active ? '8px 10px' : '2px 0',
         }}>
-          <Avatar v={
-            (n.volunteer_id && volunteers.find(v => v.id === n.volunteer_id))
-            || volunteers.find(v => `${v['First Name'] || ''} ${v['Last Name'] || ''}`.trim().toLowerCase() === (n.name || '').trim().toLowerCase())
-            || { 'First Name': n.name, 'Last Name': '' }
-          } size={34} />
+          <Avatar v={n._vol || { 'First Name': n.name, 'Last Name': '' }} size={34} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.name}</div>
+            <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n._vol ? volName(n._vol) : n.name}</div>
             <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 1 }}>{fmtRange(n)}{n._active ? ' ✈️' : ''}</div>
             {n.notes && <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.notes}</div>}
           </div>
