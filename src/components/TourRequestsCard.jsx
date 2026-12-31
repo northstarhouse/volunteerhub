@@ -365,7 +365,7 @@ export default function TourRequestsCard({ requests }) {
               style={{
                 fontSize: 12.5, fontWeight: statusStyle ? 700 : 500, padding: '6px 10px', borderRadius: 8,
                 border: statusStyle ? `1px solid ${statusStyle.color}33` : `1px solid ${LINE}`,
-                background: statusStyle ? statusStyle.bg : '#fff', color: statusStyle ? statusStyle.color : 'var(--text)', cursor: 'pointer', fontFamily: 'inherit',
+                background: '#fdfbf6', color: statusStyle ? statusStyle.color : 'var(--text)', cursor: 'pointer', fontFamily: 'inherit',
               }}
             >
               <option value="">Set status…</option>
