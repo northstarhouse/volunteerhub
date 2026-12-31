@@ -382,6 +382,7 @@ export default function TourRequestsCard({ requests }) {
 
               {facts.length > 0 && (
                 <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.8fr) minmax(0, 1fr)', marginTop: 12, border: `1px solid ${LINE}`, borderRadius: 10 }}>
+                  {estimateRow && <div style={{ gridColumn: '1 / -1', borderBottom: `1px solid ${LINE}`, background: '#fdfbf6', borderRadius: '10px 10px 0 0' }}>{estimateRow}</div>}
                   {facts.map(([icon, label, value], i) => (
                     <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '8px 11px', borderLeft: i % 2 ? `1px solid ${LINE}` : 'none', borderTop: i > 1 ? `1px solid ${LINE}` : 'none', minWidth: 0 }}>
                       <span style={{ width: 30, height: 30, borderRadius: 8, background: '#f5ede0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Ic n={icon} size={16} /></span>
@@ -391,7 +392,6 @@ export default function TourRequestsCard({ requests }) {
                       </div>
                     </div>
                   ))}
-                  {estimateRow && <div style={{ gridColumn: '1 / -1', borderTop: `1px solid ${LINE}`, background: '#fdfbf6', borderRadius: '0 0 10px 10px' }}>{estimateRow}</div>}
                 </div>
               )}
               {facts.length === 0 && estimateRow && <div style={{ marginTop: 12, border: `1px solid ${LINE}`, borderRadius: 10, background: '#fdfbf6' }}>{estimateRow}</div>}
@@ -412,12 +412,14 @@ export default function TourRequestsCard({ requests }) {
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                     {a.dt_email && <button type="button" onClick={() => openCompose(r, 'send')} style={{ ...btnPrimary, ...FILL }}><Ic n="mail" size={16} color="#fff" /> Send Email</button>}
                     <button type="button" onClick={() => setHistOpen(prev => ({ ...prev, [r.id]: !prev[r.id] }))} style={{ ...btnOutline, ...FILL }}><Ic n="chat" size={16} /> {histOpen[r.id] ? 'Hide History' : 'Email History'}</button>
+                    {statusEl}
                     <AddToCalendar request={r} onScheduled={(eventId, tourDay, tourTime) => {
                       setItems(prev => prev.map(x => (x.id === r.id ? { ...x, calendar_event_id: eventId || x.calendar_event_id, tour_date: tourDay || x.tour_date, tour_time: tourTime || x.tour_time } : x)));
                       if (!r.tour_status) handleStatusChange(r.id, 'Scheduled Tour');
                     }} />
-                    {statusEl}
-                    <button type="button" onClick={() => handleArchive(r.id)} disabled={archivingId === r.id} title="Move to Past Tours" style={{ background: 'none', border: 'none', padding: '4px 6px', marginLeft: 'auto', cursor: 'pointer', fontFamily: 'inherit', fontSize: 11.5, color: '#9a8f7c', textDecoration: 'underline' }}>{archivingId === r.id ? 'Archiving…' : 'Archive'}</button>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}>
+                    <button type="button" onClick={() => handleArchive(r.id)} disabled={archivingId === r.id} title="Move to Past Tours" style={{ background: 'none', border: 'none', padding: '4px 6px', cursor: 'pointer', fontFamily: 'inherit', fontSize: 11.5, color: '#9a8f7c', textDecoration: 'underline' }}>{archivingId === r.id ? 'Archiving…' : 'Archive'}</button>
                   </div>
                 </div>
               </div>
