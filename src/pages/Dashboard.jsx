@@ -18,6 +18,9 @@ const GOLD = '#886c44';
 
 // Staff and board members also use the Portal; they get a shortcut to it in the top right.
 const PORTAL_URL = 'https://northstarhouse.github.io/Portal/';
+const CALENDAR_PUBLIC_URL = 'https://calendar.google.com/calendar/embed?src=thenorthstarhouse%40gmail.com';
+// Thin gold line that runs on from a card title to the edge of the card.
+const TitleRule = () => <span aria-hidden="true" style={{ flex: 1, height: 1, marginLeft: 6, background: 'linear-gradient(90deg, rgba(136,108,68,0.55), rgba(136,108,68,0.06))' }} />;
 const hasPortal = (team) => String(team || '').split(/[|,]/).some(t => ['staff', 'board member'].includes(t.trim().toLowerCase()));
 
 function PageHeader({ name, team }) {
@@ -67,6 +70,7 @@ function ThisWeekCard({ events }) {
       <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--gold)', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 6 }}>
         <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         Happening This Week at North Star House
+        <TitleRule />
       </div>
       {events === null && <div style={{ fontSize: 13, color: 'var(--muted)' }}>Loading…</div>}
       {events !== null && events.length === 0 && (
@@ -118,6 +122,7 @@ function ThisWeekCard({ events }) {
       {events !== null && events.length > 0 && (
         <div style={{ marginTop: 12, paddingTop: 10, borderTop: '0.5px solid var(--border-light)', fontSize: 12, color: 'var(--muted)' }}>Synced from Google Calendar</div>
       )}
+      <a href={CALENDAR_PUBLIC_URL} target="_blank" rel="noreferrer" className="btn-ghost" style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 12, textAlign: 'center', textDecoration: 'none' }}>View Full Calendar</a>
     </div>
   );
 }
@@ -200,6 +205,7 @@ function AnnouncementBoard() {
       <div style={{ fontSize: 12, fontWeight: 600, color: GOLD, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
         <Megaphone size={13} color={GOLD} strokeWidth={2} />
         Announcements
+        <TitleRule />
       </div>
       {items === null ? (
         <div style={{ fontSize: 14, color: 'var(--muted)' }}>Loading…</div>
@@ -250,6 +256,7 @@ function BirthdayCard({ volunteers }) {
       <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--gold)', textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
         <Cake size={13} color={GOLD} strokeWidth={2} />
         Upcoming Birthdays
+        <TitleRule />
       </div>
       {upcoming.length === 0 ? (
         <div style={{ fontSize: 13, color: 'var(--muted)', fontStyle: 'italic' }}>No birthdays in the next 30 days.</div>
@@ -311,6 +318,7 @@ function OotCard({ notices, setView, volunteers }) {
       <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--gold)', textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
         <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.48 2 2 0 0 1 3.58 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.82a16 16 0 0 0 6.29 6.29l1.12-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         Out of Town
+        <TitleRule />
       </div>
       {all.length === 0 ? (
         <div style={{ fontSize: 13, color: 'var(--muted)', fontStyle: 'italic' }}>No one out of town right now.</div>
@@ -355,6 +363,7 @@ function ResourcesCard({ areas }) {
       <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--gold)', textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
         <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
         Resources
+        <TitleRule />
       </div>
       {resources === null ? (
         <div style={{ fontSize: 13, color: 'var(--muted)' }}>Loading…</div>
@@ -390,8 +399,9 @@ function UpcomingEventsCard({ setView, openCommitteeEvent }) {
 
   return (
     <div className="card" style={{ marginTop: 14, padding: 14 }}>
-      <div style={{ fontSize: 12, fontWeight: 600, color: GOLD, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 12 }}>
+      <div style={{ fontSize: 12, fontWeight: 600, color: GOLD, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
         Upcoming Events
+        <TitleRule />
       </div>
       {cards === null ? (
         <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 12 }}>Loading…</div>
@@ -496,6 +506,7 @@ function MyEventTasksCard({ volunteerId, setView }) {
       <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--gold)', textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
         <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
         My Event Tasks
+        <TitleRule />
       </div>
       {tasks === null ? (
         <div style={{ fontSize: 13, color: 'var(--muted)' }}>Loading…</div>
