@@ -219,3 +219,10 @@ button[title="Add a progress update"], button[title="Put your name on this"] {
 .planning-final div:has(> div + input[value=""]:last-child),
 .planning-final div:has(> div + select:last-child > option[value=""]:checked),
 .planning-final div:has(> div + div > select:only-child > option[value=""]:checked) { display: none !important; }
+
+/* Tour requests: Participants and Estimate stay on one line; the words drop out when the card is narrow, the icons stay. */
+.tr-pair { container-type: inline-size; }
+@container (max-width: 340px) { .tr-pair .tr-word { display: none; } }
+/* Tour requests: the global phone rule makes every select 16px; keep the Status button the same size as its neighbours. */
+.tr-status { font-size: 12px !important; }
+@media (max-width: 640px) { .tr-status { text-align: center; text-align-last: center; } }

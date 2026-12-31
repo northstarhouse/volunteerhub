@@ -51,17 +51,20 @@ function Ic({ n, size = 18, color = GOLD, sw = 1.7 }) {
 const btnOutline = { display: 'inline-flex', alignItems: 'center', gap: 7, background: '#fff', color: BROWN, border: `1px solid ${TAN}`, borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' };
 // Buttons in the Actions row share the width evenly.
 // Each action button keeps the width of its own label; the row wraps to a second line when the card is narrow instead of squeezing them together.
-const FILL = { flex: '1 1 auto', minWidth: 'max-content', justifyContent: 'center', whiteSpace: 'nowrap' };
+const FILL = { width: '100%', minWidth: 0, boxSizing: 'border-box', justifyContent: 'center', whiteSpace: 'nowrap' };
 const btnPrimary = { ...btnOutline, background: `linear-gradient(180deg, ${GOLD}, ${BROWN})`, color: '#fff', border: `1px solid ${BROWN}`, boxShadow: '0 1px 2px rgba(60,40,10,0.25)' };
 const cap = { fontSize: 10, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: GOLD };
 
-function Flourish({ children, right, size = 15 }) {
+function Flourish({ children, right, size = 15, light = false, plain = false }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', rowGap: 4, minWidth: 0 }}>
-      <div style={{ fontFamily: SERIF, fontSize: size, fontWeight: 700, color: BROWN, lineHeight: 1.1, whiteSpace: 'nowrap', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>{children}</div>
-      <div style={{ flex: 1, height: 1, background: `linear-gradient(90deg, ${TAN}, transparent)`, minWidth: 14 }} />
-      <span style={{ color: GOLD, fontSize: 15 }}>✦</span>
-      <div style={{ flex: 1, height: 1, background: `linear-gradient(270deg, ${TAN}, transparent)`, minWidth: 14 }} />
+    <div style={{ display: 'flex', alignItems: 'center', gap: plain ? 7 : 10, flexWrap: 'wrap', rowGap: 4, minWidth: 0 }}>
+      {plain && <span style={{ color: '#fff', fontSize: 15, width: 15, textAlign: 'center', flexShrink: 0 }}>✦</span>}
+      <div style={{ fontFamily: SERIF, fontSize: size, fontWeight: 700, color: light ? '#fff' : BROWN, lineHeight: 1.1, whiteSpace: 'nowrap', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>{children}</div>
+      {plain ? <span style={{ color: '#fff', opacity: 0.85 }}>–</span> : (<>
+      <div style={{ flex: 1, height: 1, background: `linear-gradient(90deg, ${light ? 'rgba(255,255,255,0.75)' : TAN}, transparent)`, minWidth: 14 }} />
+      <span style={{ color: light ? '#fff' : GOLD, fontSize: 15 }}>✦</span>
+      <div style={{ flex: 1, height: 1, background: `linear-gradient(270deg, ${light ? 'rgba(255,255,255,0.75)' : TAN}, transparent)`, minWidth: 14 }} />
+      </>)}
       {right}
     </div>
   );
@@ -350,55 +353,71 @@ export default function TourRequestsCard({ requests }) {
         const message = (cut >= 0 ? raw.slice(0, cut) : raw).trim();
         const estimate = cut >= 0 ? raw.slice(cut).replace(/^Tour cost estimate:\s*/i, '').trim() : '';
         const facts = [
-          ['mail', 'Email', a.dt_email && <a href={'mailto:' + a.dt_email} style={{ color: 'inherit', textDecoration: 'none', whiteSpace: 'nowrap' }}>{a.dt_email}</a>],
-          ['phone', 'Phone', a.dt_phone && <a href={'tel:' + String(a.dt_phone).replace(/[^0-9+]/g, '')} style={{ color: 'inherit', textDecoration: 'none' }}>{a.dt_phone}</a>],
-          ['calendar', 'Preferred date(s)', a.dt_dates],
+          ['mail', 'Email', a.dt_email && <a href={'mailto:' + a.dt_email} style={{ color: 'inherit', textDecoration: 'none', whiteSpace: 'nowrap' }}>{a.dt_email}</a>, true],
+          ['phone', 'Phone', a.dt_phone && <a href={'tel:' + String(a.dt_phone).replace(/[^0-9+]/g, '')} style={{ color: 'inherit', textDecoration: 'none', whiteSpace: 'nowrap' }}>{a.dt_phone}</a>, true],
+          ['calendar', 'Preferred date(s)', a.dt_dates, true],
           ['users', 'Participants', a.dt_count],
         ].filter(x => x[2]);
+        const estimateAmt = estimate ? (estimate.match(/\$[\d,]+(?:\.\d+)?/) || [estimate.replace(/\.$/, '')])[0] : '';
+        if (estimate) facts.push(['coins', 'Estimate', estimateAmt]);
+        const isPair = f => f[0] === 'users' || f[0] === 'coins';
+        const pairItems = facts.filter(isPair);
+        const gridFacts = facts.filter(f => !isPair(f));
         const statusEl = (
           <select
             value={r.tour_status || ''}
             disabled={savingId === r.id}
             onChange={e => handleStatusChange(r.id, e.target.value)}
             title="Tour status"
+            className="tr-status"
             style={{ ...btnOutline, ...FILL, background: '#fdfbf6', color: r.tour_status ? GOLD : BROWN, fontWeight: 600 }}
           >
             <option value="">Set status…</option>
             {TOUR_STATUS_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
           </select>
         );
-        const estimateAmt = estimate ? (estimate.match(/\$[\d,]+(?:\.\d+)?/) || [estimate.replace(/\.$/, '')])[0] : '';
-        const estimateRow = estimate ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 11px', fontSize: 12, color: 'var(--text)' }}>
-            <span style={{ width: 24, height: 24, borderRadius: 7, background: '#f5ede0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Ic n="coins" size={14} /></span>
-            <span style={{ ...cap, fontSize: 9.5, color: '#8a7a5f' }}>Tour cost estimate</span>
-            <span style={{ fontWeight: 600 }}>{estimateAmt}</span>
-          </div>
-        ) : null;
         return (
           <div key={r.id} style={{ marginBottom: 22 }}>
-            <div style={{ padding: '14px 16px', background: '#fff', border: `1px solid ${LINE}`, borderRadius: histOpen[r.id] ? '14px 14px 0 0' : 14, boxShadow: '0 1px 4px rgba(60,40,10,0.07)' }}>
-              <Flourish right={<div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#6b5f4d', whiteSpace: 'nowrap' }}>{waiting[String(a.dt_email || '').trim().toLowerCase()] && <button type="button" onClick={() => setHistOpen(prev => ({ ...prev, [r.id]: true }))} style={{ border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 10.5, fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase', color: '#fff', background: '#b8463a', borderRadius: 999, padding: '3px 9px' }}>New reply</button>}{fmtDay(r.created_at)}</div>}>{name}</Flourish>
-
-              {facts.length > 0 && (
-                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.8fr) minmax(0, 1fr)', marginTop: 12, border: `1px solid ${LINE}`, borderRadius: 10 }}>
-                  {estimateRow && <div style={{ gridColumn: '1 / -1', borderBottom: `1px solid ${LINE}`, background: '#fdfbf6', borderRadius: '10px 10px 0 0' }}>{estimateRow}</div>}
-                  {facts.map(([icon, label, value], i) => (
-                    <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '8px 11px', borderLeft: i % 2 ? `1px solid ${LINE}` : 'none', borderTop: i > 1 ? `1px solid ${LINE}` : 'none', minWidth: 0 }}>
-                      <span style={{ width: 30, height: 30, borderRadius: 8, background: '#f5ede0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Ic n={icon} size={16} /></span>
+            <div style={{ padding: '14px 16px', background: '#fff', border: `1px solid ${TAN}`, borderRadius: histOpen[r.id] ? '14px 14px 0 0' : 14, boxShadow: '0 1px 4px rgba(60,40,10,0.07)' }}>
+              <div style={{ marginBottom: message ? 10 : 0 }}>
+                <div style={{ padding: '9px 16px 9px 44px', background: 'linear-gradient(180deg, rgba(136,108,68,0.95), rgba(107,82,50,0.95))', borderRadius: '13px 13px 0 0', margin: '-14px -16px 0' }}>
+                  <Flourish light plain size={14} right={<div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#fff', whiteSpace: 'nowrap' }}>{fmtDay(r.created_at)}{waiting[String(a.dt_email || '').trim().toLowerCase()] && <button type="button" onClick={() => setHistOpen(prev => ({ ...prev, [r.id]: true }))} style={{ border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 10.5, fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase', color: '#fff', background: '#b8463a', borderRadius: 999, padding: '3px 9px' }}>New reply</button>}</div>}>{name}</Flourish>
+                </div>
+              {gridFacts.length > 0 && (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', overflow: 'hidden' }}>
+                  {(() => { let col = 0; return gridFacts.map(([icon, label, value, full]) => { const c = full ? 0 : col; col = full ? 0 : (col + 1) % 2; const thin = icon === 'users' || icon === 'coins'; const first = gridFacts[0][0] === icon; if (thin) return (
+                    <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 11px', boxShadow: c ? `-1px 0 0 ${LINE}` : 'none', borderTop: first ? 'none' : `1px solid ${LINE}`, minWidth: 0, fontSize: 12.5, flexWrap: 'wrap' }}>
+                      <span style={{ width: 22, height: 22, borderRadius: 6, background: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Ic n={icon} size={14} /></span>
+                      <span style={{ ...cap, color: '#8a7a5f', fontSize: 9.5 }}>{label}</span>
+                      <span style={{ fontWeight: 600, color: 'var(--text)' }}>{value}</span>
+                    </div>
+                  ); return (
+                    <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '8px 11px', gridColumn: full ? '1 / -1' : 'auto', boxShadow: c ? `-1px 0 0 ${LINE}` : 'none', borderTop: first ? 'none' : `1px solid ${LINE}`, minWidth: 0 }}>
+                      <span style={{ width: 30, height: 30, borderRadius: 8, background: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Ic n={icon} size={16} /></span>
                       <div style={{ minWidth: 0 }}>
                         <div style={{ ...cap, color: '#8a7a5f', fontSize: 9.5 }}>{label}</div>
                         <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text)', marginTop: 1, overflowWrap: 'anywhere', lineHeight: 1.25 }}>{value}</div>
                       </div>
                     </div>
+                  ); }); })()}
+                </div>
+              )}
+              {pairItems.length > 0 && (
+                <div className="tr-pair" style={{ display: 'flex', overflow: 'hidden', borderTop: gridFacts.length > 0 ? `1px solid ${LINE}` : 'none' }}>
+                  {pairItems.map(([icon, label, value], i) => (
+                    <div key={label} style={{ flex: '1 1 0', minWidth: 0, display: 'flex', alignItems: 'center', gap: 9, padding: '8px 11px', boxShadow: i ? `-1px 0 0 ${LINE}` : 'none', fontSize: 12.5, whiteSpace: 'nowrap', overflow: 'hidden' }}>
+                      <span style={{ width: 30, display: 'inline-flex', justifyContent: 'center', flexShrink: 0 }}><Ic n={icon} size={16} /></span>
+                      <span className="tr-word" style={{ ...cap, color: '#8a7a5f', fontSize: 9.5 }}>{label}</span>
+                      <span style={{ fontWeight: 600, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{value}</span>
+                    </div>
                   ))}
                 </div>
               )}
-              {facts.length === 0 && estimateRow && <div style={{ marginTop: 12, border: `1px solid ${LINE}`, borderRadius: 10, background: '#fdfbf6' }}>{estimateRow}</div>}
+              </div>
 
               {message && (
-                <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginTop: 10, padding: '9px 12px', background: '#fdfbf6', border: `1px solid ${LINE}`, borderLeft: `3px solid ${TAN}`, borderRadius: 10 }}>
-                  <span style={{ width: 30, height: 30, borderRadius: 8, background: '#f5ede0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Ic n="chat" size={16} /></span>
+                <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginTop: 10, padding: '9px 12px', background: '#fdfbf6', border: `1px solid ${LINE}`, borderLeft: `3px solid ${GOLD}`, borderRadius: 10 }}>
+                  <Ic n="chat" size={20} sw={1.5} />
                   <div style={{ minWidth: 0 }}>
                     <div style={cap}>Client question</div>
                     <div style={{ fontSize: 13, lineHeight: 1.4, color: 'var(--text)', marginTop: 2, whiteSpace: 'pre-wrap' }}>{message}</div>
@@ -406,10 +425,9 @@ export default function TourRequestsCard({ requests }) {
                 </div>
               )}
 
-              <div style={{ marginTop: 12, paddingTop: 10, borderTop: `1px solid ${LINE}`, display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+              <div style={{ marginTop: message ? 6 : 0, paddingTop: 10, borderTop: `1px solid ${LINE}`, display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-end' }}>
                 <div style={{ flex: '1 1 260px', minWidth: 0 }}>
-                  <div style={{ ...cap, marginBottom: 6 }}>Actions</div>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, alignItems: 'stretch' }}>
                     {a.dt_email && <button type="button" onClick={() => openCompose(r, 'send')} style={{ ...btnPrimary, ...FILL }}><Ic n="mail" size={16} color="#fff" /> Send Email</button>}
                     <button type="button" onClick={() => setHistOpen(prev => ({ ...prev, [r.id]: !prev[r.id] }))} style={{ ...btnOutline, ...FILL }}><Ic n="chat" size={16} /> {histOpen[r.id] ? 'Hide History' : 'Email History'}</button>
                     {statusEl}
