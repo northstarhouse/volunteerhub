@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useVol } from '../App.jsx';
 import { fetchPastTourRequests, fetchPastPublicTourRsvps, setTourRequestArchived } from '../lib/db.js';
-import { STATUS_COLORS, fmtWhen } from '../components/TourRequestsCard.jsx';
+import { STATUS_COLORS, fmtDay } from '../components/TourRequestsCard.jsx';
 
 const GOLD = '#886c44';
 
@@ -73,7 +73,7 @@ export default function PastTours() {
               <div key={r.id} style={{ marginBottom: last ? 0 : 14, paddingBottom: last ? 0 : 14, borderBottom: last ? 'none' : '0.5px solid var(--border-light)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
                   <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>{name}</div>
-                  <div style={{ fontSize: 11, color: 'var(--muted)', flexShrink: 0 }}>Requested {fmtWhen(r.created_at)}</div>
+                  <div style={{ fontSize: 11, color: 'var(--muted)', flexShrink: 0 }}>Requested {fmtDay(r.created_at)}</div>
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
                   {r.tour_date && (

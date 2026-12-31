@@ -22,6 +22,12 @@ export const STATUS_COLORS = {
   'Handled by Venue Team': { bg: '#ede7f6', color: '#5e35b1' },
 };
 
+// Date only (no time of day), for when a request came in.
+export function fmtDay(iso) {
+  try { return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+  catch { return iso; }
+}
+
 export function fmtWhen(iso) {
   try { return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }); }
   catch { return iso; }
@@ -86,8 +92,8 @@ function AddToCalendar({ request, onScheduled }) {
       if (res.ok) {
         setResult({ ok: true, htmlLink: res.htmlLink });
         setOpen(false);
-        if (res.eventId) setTourRequestCalendarEventId(request.id, res.eventId, date).catch(() => {});
-        onScheduled?.(res.eventId, date);
+        if (res.eventId) setTourRequestCalendarEventId(request.id, res.eventId, date, time).catch(() => {});
+        onScheduled?.(res.eventId, date, time);
       } else {
         setResult({ ok: false, error: res.error || 'Failed to add to calendar.' });
       }
@@ -102,9 +108,11 @@ function AddToCalendar({ request, onScheduled }) {
     const dayTxt = request.tour_date && !isNaN(new Date(String(request.tour_date).slice(0, 10) + 'T12:00:00'))
       ? new Date(String(request.tour_date).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
       : '';
+    const tm = /^(\d{1,2}):(\d{2})/.exec(String(request.tour_time || ''));
+    const timeTxt = tm ? new Date(2000, 0, 1, +tm[1], +tm[2]).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
     return (
       <span style={{ ...btnOutline, ...FILL, cursor: 'default', color: '#2e7d32', borderColor: '#b9d9bb', background: '#f3faf3' }}>
-        <Ic n="calendar" size={16} color="#2e7d32" /> {dayTxt || 'Added to Calendar'}{result?.htmlLink && <a href={result.htmlLink} target="_blank" rel="noreferrer" style={{ color: '#2e7d32', fontWeight: 500 }}>view</a>}
+        <Ic n="calendar" size={16} color="#2e7d32" /> {dayTxt ? dayTxt + (timeTxt ? ' · ' + timeTxt : '') : 'Added to Calendar'}{result?.htmlLink && <a href={result.htmlLink} target="_blank" rel="noreferrer" style={{ color: '#2e7d32', fontWeight: 500 }}>view</a>}
       </span>
     );
   }
@@ -370,7 +378,7 @@ export default function TourRequestsCard({ requests }) {
         return (
           <div key={r.id} style={{ marginBottom: 22 }}>
             <div style={{ padding: '14px 16px', background: '#fff', border: `1px solid ${LINE}`, borderRadius: histOpen[r.id] ? '14px 14px 0 0' : 14, boxShadow: '0 1px 4px rgba(60,40,10,0.07)' }}>
-              <Flourish right={<div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#6b5f4d', whiteSpace: 'nowrap' }}>{waiting[String(a.dt_email || '').trim().toLowerCase()] && <button type="button" onClick={() => setHistOpen(prev => ({ ...prev, [r.id]: true }))} style={{ border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 10.5, fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase', color: '#fff', background: '#b8463a', borderRadius: 999, padding: '3px 9px' }}>New reply</button>}{fmtWhen(r.created_at)}</div>}>{name}</Flourish>
+              <Flourish right={<div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#6b5f4d', whiteSpace: 'nowrap' }}>{waiting[String(a.dt_email || '').trim().toLowerCase()] && <button type="button" onClick={() => setHistOpen(prev => ({ ...prev, [r.id]: true }))} style={{ border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 10.5, fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase', color: '#fff', background: '#b8463a', borderRadius: 999, padding: '3px 9px' }}>New reply</button>}{fmtDay(r.created_at)}</div>}>{name}</Flourish>
 
               {facts.length > 0 && (
                 <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.8fr) minmax(0, 1fr)', marginTop: 12, border: `1px solid ${LINE}`, borderRadius: 10 }}>
@@ -413,8 +421,8 @@ export default function TourRequestsCard({ requests }) {
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                     {a.dt_email && <button type="button" onClick={() => openCompose(r, 'send')} style={{ ...btnPrimary, ...FILL }}><Ic n="mail" size={16} color="#fff" /> Send Email</button>}
                     <button type="button" onClick={() => setHistOpen(prev => ({ ...prev, [r.id]: !prev[r.id] }))} style={{ ...btnOutline, ...FILL }}><Ic n="chat" size={16} /> {histOpen[r.id] ? 'Hide History' : 'Email History'}</button>
-                    <AddToCalendar request={r} onScheduled={(eventId, tourDay) => {
-                      setItems(prev => prev.map(x => (x.id === r.id ? { ...x, calendar_event_id: eventId || x.calendar_event_id, tour_date: tourDay || x.tour_date } : x)));
+                    <AddToCalendar request={r} onScheduled={(eventId, tourDay, tourTime) => {
+                      setItems(prev => prev.map(x => (x.id === r.id ? { ...x, calendar_event_id: eventId || x.calendar_event_id, tour_date: tourDay || x.tour_date, tour_time: tourTime || x.tour_time } : x)));
                       if (!r.tour_status) handleStatusChange(r.id, 'Scheduled Tour');
                     }} />
                     <button type="button" onClick={() => handleArchive(r.id)} disabled={archivingId === r.id} title="Move to Past Tours" style={{ background: 'none', border: 'none', padding: '4px 6px', marginLeft: 'auto', cursor: 'pointer', fontFamily: 'inherit', fontSize: 11.5, color: '#9a8f7c', textDecoration: 'underline' }}>{archivingId === r.id ? 'Archiving…' : 'Archive'}</button>
