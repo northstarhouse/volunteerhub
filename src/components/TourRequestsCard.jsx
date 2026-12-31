@@ -99,9 +99,12 @@ function AddToCalendar({ request, onScheduled }) {
   }
 
   if (result?.ok || request.calendar_event_id) {
+    const dayTxt = request.tour_date && !isNaN(new Date(String(request.tour_date).slice(0, 10) + 'T12:00:00'))
+      ? new Date(String(request.tour_date).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+      : '';
     return (
       <span style={{ ...btnOutline, ...FILL, cursor: 'default', color: '#2e7d32', borderColor: '#b9d9bb', background: '#f3faf3' }}>
-        <Ic n="calendar" size={16} color="#2e7d32" /> Added to Calendar{result?.htmlLink && <a href={result.htmlLink} target="_blank" rel="noreferrer" style={{ color: '#2e7d32', fontWeight: 500 }}>view</a>}
+        <Ic n="calendar" size={16} color="#2e7d32" /> {dayTxt || 'Added to Calendar'}{result?.htmlLink && <a href={result.htmlLink} target="_blank" rel="noreferrer" style={{ color: '#2e7d32', fontWeight: 500 }}>view</a>}
       </span>
     );
   }
@@ -344,9 +347,6 @@ export default function TourRequestsCard({ requests }) {
           ['calendar', 'Preferred date(s)', a.dt_dates],
           ['users', 'Participants', a.dt_count],
         ].filter(x => x[2]);
-        const tourDateTxt = r.tour_date && !isNaN(new Date(String(r.tour_date).slice(0, 10) + 'T12:00:00'))
-          ? 'Tour: ' + new Date(String(r.tour_date).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
-          : '';
         const statusEl = (
           <div>
             <div style={{ ...cap, marginBottom: 6 }}>Status</div>
@@ -364,7 +364,7 @@ export default function TourRequestsCard({ requests }) {
               {TOUR_STATUS_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
             </select>
             {savingId === r.id && <span style={{ fontSize: 11, color: 'var(--muted)', marginLeft: 8 }}>Saving…</span>}
-            {tourDateTxt && <div style={{ fontSize: 12, fontWeight: 600, color: '#2e7d32', marginTop: 6, display: 'flex', alignItems: 'center', gap: 6 }}><Ic n="calendar" size={14} color="#2e7d32" />{tourDateTxt}</div>}
+            
           </div>
         );
         return (
