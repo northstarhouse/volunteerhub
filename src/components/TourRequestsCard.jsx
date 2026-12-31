@@ -387,7 +387,7 @@ export default function TourRequestsCard({ requests }) {
               )}
 
               {message && (
-                <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginTop: 10, padding: '9px 12px', background: '#fff', border: `1px solid ${LINE}`, borderLeft: `3px solid ${TAN}`, borderRadius: 10 }}>
+                <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginTop: 10, padding: '9px 12px', background: '#fdfbf6', border: `1px solid ${LINE}`, borderLeft: `3px solid ${TAN}`, borderRadius: 10 }}>
                   <Ic n="chat" size={20} sw={1.5} />
                   <div style={{ minWidth: 0 }}>
                     <div style={cap}>Client question</div>
