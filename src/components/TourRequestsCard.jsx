@@ -364,7 +364,7 @@ export default function TourRequestsCard({ requests }) {
               {TOUR_STATUS_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
             </select>
             {savingId === r.id && <span style={{ fontSize: 11, color: 'var(--muted)', marginLeft: 8 }}>Saving…</span>}
-            {tourDateTxt && <div style={{ fontSize: 12, fontWeight: 600, color: '#2e7d32', marginTop: 6 }}>{tourDateTxt}</div>}
+            {tourDateTxt && <div style={{ fontSize: 12, fontWeight: 600, color: '#2e7d32', marginTop: 6, display: 'flex', alignItems: 'center', gap: 6 }}><Ic n="calendar" size={14} color="#2e7d32" />{tourDateTxt}</div>}
           </div>
         );
         return (
