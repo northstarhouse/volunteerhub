@@ -370,7 +370,7 @@ export default function TourRequestsCard({ requests }) {
         const estimateAmt = estimate ? (estimate.match(/\$[\d,]+(?:\.\d+)?/) || [estimate.replace(/\.$/, '')])[0] : '';
         const estimateRow = estimate ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 11px', fontSize: 12, color: 'var(--text)' }}>
-            <Ic n="coins" size={15} sw={1.5} />
+            <span style={{ width: 24, height: 24, borderRadius: 7, background: '#f5ede0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Ic n="coins" size={14} /></span>
             <span style={{ ...cap, fontSize: 9.5, color: '#8a7a5f' }}>Tour cost estimate</span>
             <span style={{ fontWeight: 600 }}>{estimateAmt}</span>
           </div>
@@ -398,7 +398,7 @@ export default function TourRequestsCard({ requests }) {
 
               {message && (
                 <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginTop: 10, padding: '9px 12px', background: '#fdfbf6', border: `1px solid ${LINE}`, borderLeft: `3px solid ${TAN}`, borderRadius: 10 }}>
-                  <Ic n="chat" size={20} sw={1.5} />
+                  <span style={{ width: 30, height: 30, borderRadius: 8, background: '#f5ede0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Ic n="chat" size={16} /></span>
                   <div style={{ minWidth: 0 }}>
                     <div style={cap}>Client question</div>
                     <div style={{ fontSize: 13, lineHeight: 1.4, color: 'var(--text)', marginTop: 2, whiteSpace: 'pre-wrap' }}>{message}</div>
